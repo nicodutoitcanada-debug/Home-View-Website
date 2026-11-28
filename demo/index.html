@@ -7782,7 +7782,7 @@ function animateTeleportTitle(text, options = {}) {
 function getButtonsForFloor(floor) {
     return Array.from(
         teleportJumpTargetsLayer.querySelectorAll(`.teleportJumpTarget[data-floor="${floor}"]`)
-    );
+    ).filter(button=>!button.hidden);
 }
 
 function getTargetSequenceDuration(floor) {
@@ -13529,10 +13529,14 @@ window.addEventListener('keyup',event=>{
   floorGroup.appendChild(basementButton);
   teleportFloorButtons.push(basementButton);
   teleportFloorTitles.basement='BASEMENT';
-  jumpTargetData.basement=[{
-    id:'basement-01',x:43.88,y:55.70,label:'Teleport to basement',
-    unrealValue:'basement'
-  }];
+  // All positions are percentages of the original 960x2048 plan.
+  // The existing basement target is retained for all four layouts.
+  jumpTargetData.basement=[
+    {id:'basement-01',x:43.88,y:55.70,label:'Teleport to basement',unrealValue:'basement'},
+    {id:'basement-bedroom-01',x:25.6,y:22.5,label:'Teleport to basement bedroom 1',unrealValue:'basement_bedroom-01',layouts:['one_bedroom','two_bedroom']},
+    {id:'basement-bedroom-02',x:61.5,y:20.7,label:'Teleport to basement bedroom 2',unrealValue:'basement_bedroom-02',layouts:['two_bedroom']},
+    {id:'basement-washroom',x:66.7,y:56.6,label:'Teleport to basement washroom',unrealValue:'basement_washroom',layouts:['finished','one_bedroom','two_bedroom']}
+  ];
 
   // Images use the same 960x2048 positions, aspect ratio and crossfade.
   const basementPlans=new Map();
@@ -13636,6 +13640,38 @@ window.addEventListener('keyup',event=>{
     ?profileSettings().BasementLayout:'unfinished';
   const selectedKitchen=()=>KITCHENS.some(x=>x.id===profileSettings().BasementKitchen)
     ?profileSettings().BasementKitchen:'none';
+  // Only show targets that belong to the current basement layout.
+  function syncBasementTeleportTargets(){
+    const layout=selectedLayout();
+    for(const target of jumpTargetData.basement){
+      const button=[...teleportJumpTargetsLayer.querySelectorAll('.teleportJumpTarget[data-floor="basement"]')]
+        .find(element=>element.dataset.targetId===target.id);
+      if(!button)continue;
+      const allowed=!target.layouts||target.layouts.includes(layout);
+      button.hidden=!allowed;
+      button.style.display=allowed?'':'none';
+      if(!allowed)button.classList.remove('is-visible');
+    }
+  }
+  syncBasementTeleportTargets();
+  // Match the existing target exit, plan crossfade, and staggered entrance.
+  let basementLayoutAnimationId=0;
+  async function animateBasementLayoutChange(){
+    const animationId=++basementLayoutAnimationId;
+    const floorTransitionId=teleportFloorTransitionId;
+    await wait(330);
+    if(animationId!==basementLayoutAnimationId ||
+       floorTransitionId!==teleportFloorTransitionId ||
+       !document.body.classList.contains('teleport-mode') ||
+       stage.dataset.floor!=='basement')return;
+    setActiveTeleportPlan('basement');
+    await wait(300);
+    if(animationId!==basementLayoutAnimationId ||
+       floorTransitionId!==teleportFloorTransitionId ||
+       !document.body.classList.contains('teleport-mode') ||
+       stage.dataset.floor!=='basement')return;
+    showJumpTargets('basement');
+  }
   const basementCostSync=()=>{
     const profile=hvsCurrentProfile();
     const layout=selectedLayout();
@@ -13666,6 +13702,7 @@ window.addEventListener('keyup',event=>{
     stage.dataset.floor='basement';
     syncFloorExplainer('basement');
     stage.dataset.basementLayout=selectedLayout();
+    syncBasementTeleportTargets();
     queueLiveMapDraw();
     for(const img of [teleportPlanGround,teleportPlanFirst,teleportPlanFirstBedroom])img.classList.remove('active');
     const active=selectedPlan();
@@ -13719,14 +13756,22 @@ window.addEventListener('keyup',event=>{
       const selected=selectedLayout()===entry.id;
       button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected));
       button.addEventListener('click',()=>{
+        const inBasementMap=document.body.classList.contains('teleport-mode') &&
+          stage.dataset.floor==='basement';
+        const layoutChanged=selectedLayout()!==entry.id;
+        if(inBasementMap && layoutChanged)hideJumpTargets('basement');
         hvsSetConfig('BasementLayout',entry.id);
         // Preserve the buyer's optional kitchen across all FINISHED layouts.
         // Only choosing UNFINISHED explicitly clears the kitchen selection.
         if(entry.id==='unfinished')hvsSetConfig('BasementKitchen','none');
         basementCostSync();hvsPersistProfile();
         hvsLastChangedKey='Basement Layout Cost';hvsRenderCost();
-        if(document.body.classList.contains('teleport-mode') && stage.dataset.floor==='basement')
-          setActiveTeleportPlan('basement');
+        if(inBasementMap){
+          if(layoutChanged)void animateBasementLayoutChange();
+          else {setActiveTeleportPlan('basement');showJumpTargets('basement');}
+        } else {
+          syncBasementTeleportTargets();
+        }
         if(currentEditMenuRoom==='Basement' && document.body.classList.contains('profile-mode'))renderEditMenu();
         // Keep the original layout/teleport message sequence. Do not emit a
         // kitchen command during a change between finished layouts: Unreal
@@ -13767,8 +13812,10 @@ window.addEventListener('keyup',event=>{
         hvsSetConfig('BasementKitchen',entry.id);
         basementCostSync();hvsPersistProfile();
         hvsLastChangedKey='Basement Kitchen Cost';hvsRenderCost();
-        if(document.body.classList.contains('teleport-mode') && stage.dataset.floor==='basement')
+        if(document.body.classList.contains('teleport-mode') && stage.dataset.floor==='basement'){
           setActiveTeleportPlan('basement');
+          showJumpTargets('basement');
+        }
         sendBasement(entry.command,entry.id!=='none'?'kitchen':false);
         closeBasementMenus();
       });
