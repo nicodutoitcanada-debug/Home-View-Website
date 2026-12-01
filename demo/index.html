@@ -11813,6 +11813,16 @@ if(new URLSearchParams(location.search).get('diagnostics')==='1'){
 #hvsDiagResults button{font:600 12px Arial,sans-serif;border:1px solid #8c999f;border-radius:20px;background:#253039;color:white;padding:9px 12px;margin:6px 5px 0 0}
 `;document.head.appendChild(style);
   const badge=document.createElement('div');badge.id='hvsDiagBadge';badge.textContent='TEST MODE · waiting for game';document.body.appendChild(badge);
+  // A single test-only exit stops the billed stream without saving a buyer lead.
+  const finishButton=document.createElement('button');
+  finishButton.type='button';finishButton.id='hvsFinishDiagnosticTest';finishButton.textContent='FINISH TEST';
+  finishButton.style.cssText='position:fixed;left:max(8px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 49px);z-index:19000;pointer-events:auto;border:1px solid rgba(255,255,255,.55);background:rgba(39,49,56,.96);color:#fff;border-radius:999px;padding:10px 16px;font:700 12px Arial,sans-serif;letter-spacing:.04em;cursor:pointer;touch-action:manipulation';
+  finishButton.addEventListener('click',()=>{
+    finishButton.disabled=true;finishButton.textContent='ENDING TEST…';
+    Promise.resolve(window.homeViewEndSession?.('Diagnostic test complete.',{skipOnlineSave:true}))
+      .catch(error=>{console.warn('[MOBILE TEST] Ending session failed:',error);finishButton.disabled=false;finishButton.textContent='FINISH TEST';});
+  });
+  document.body.appendChild(finishButton);
   const card=document.querySelector('#hvsSessionScreen .hvsSystemCard');
   const button=document.createElement('button');button.id='hvsDiagResultsButton';button.type='button';button.textContent='TEST RESULTS';button.hidden=true;
   card.querySelector('.hvsSystemActions').appendChild(button);
@@ -11923,7 +11933,7 @@ if(new URLSearchParams(location.search).get('diagnostics')==='1'){
       if(metrics.frameAt!==null && !blocked()){const tail=(performance.now()-metrics.frameAt)/1000;if(tail>=.25)metrics.gap(tail);}
       if(revealedAt!==null && playbackMetrics.frameAt!==null && !blocked()){const tail=(performance.now()-playbackMetrics.frameAt)/1000;if(tail>=.25)playbackMetrics.gap(tail);}
       summary=diagnosticSummary(reason);try{sessionStorage.setItem('hvs-last-mobile-diagnostic',JSON.stringify(summary));}catch(_){}
-      button.hidden=false;badge.textContent='TEST COMPLETE · results available after session ends';},
+      button.hidden=false;finishButton.hidden=true;badge.textContent='TEST COMPLETE · results available after session ends';},
     snapshot:()=>summary||diagnosticSummary('recording')
   };
   document.addEventListener('visibilitychange',()=>{if(running){metrics.reset();playbackMetrics.reset();metrics.note(document.hidden?'Page hidden; measurement paused':'Page visible; baseline reset');}});
