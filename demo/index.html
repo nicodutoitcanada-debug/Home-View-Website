@@ -11872,6 +11872,40 @@ if(new URLSearchParams(location.search).get('diagnostics')==='1'){
     if(summary.worstGaps.length){const worst=document.createElement('p');worst.textContent='Longest gaps: '+summary.worstGaps.map(g=>`${g.seconds}s at ${g.at}s`).join(' · ');panel.appendChild(worst);}
     const unsupported=document.createElement('p');unsupported.textContent=`Stats issues: ${summary.statsErrors} errors · ${summary.missingPeerPolls} polls without network stats. Screenshot this summary; save the full report if more detail is needed.`;panel.appendChild(unsupported);
     const back=document.createElement('button');back.textContent='BACK';back.type='button';back.onclick=()=>{panel.hidden=true;document.getElementById('hvsSessionScreen').classList.remove('hvs-diagnostics-results');};panel.appendChild(back);
+    // Mobile-friendly export: copy or native Share sheet, without opening a new stream.
+    const reportJson=()=>JSON.stringify(summary,null,2);
+    const copy=document.createElement('button');copy.textContent='COPY FULL REPORT';copy.type='button';copy.onclick=async()=>{
+      const text=reportJson();let field=null;
+      try{
+        if(navigator.clipboard?.writeText){
+          await navigator.clipboard.writeText(text);
+        }else{
+          field=document.createElement('textarea');field.value=text;
+          field.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;z-index:20000';
+          document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,text.length);
+          if(!document.execCommand('copy'))throw new Error('Copy not supported');
+        }
+        copy.textContent='COPIED — PASTE IN CHATGPT';
+      }catch(error){
+        copy.textContent='COPY UNAVAILABLE — TRY SHARE';
+        console.warn('[MOBILE TEST] Clipboard unavailable:',error);
+      }finally{field?.remove();}
+    };panel.appendChild(copy);
+    const share=document.createElement('button');share.textContent='SHARE FULL REPORT';share.type='button';share.onclick=async()=>{
+      try{
+        if(typeof navigator.share!=='function')throw new Error('Native Share unavailable');
+        const text=reportJson(),file=new File([text],'HomeView-mobile-test.json',{type:'application/json'});
+        if(!navigator.canShare || navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:'Home View mobile test report'});
+        }else{
+          await navigator.share({text,title:'Home View mobile test report'});
+        }
+      }catch(error){
+        if(error?.name==='AbortError')return;
+        share.textContent='SHARE UNAVAILABLE — TRY COPY';
+        console.warn('[MOBILE TEST] Share unavailable:',error);
+      }
+    };panel.appendChild(share);
     const download=document.createElement('button');download.textContent='SAVE FULL REPORT';download.type='button';download.onclick=()=>{
       const blob=new Blob([JSON.stringify(summary,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='HomeView-mobile-test.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
     };panel.appendChild(download);
