@@ -5423,8 +5423,8 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
         </div>
 
         <div id="teleportFloorButtons">
-            <button class="teleportFloorButton active" id="teleportGroundButton" type="button">GROUND FLOOR</button>
             <button class="teleportFloorButton" id="teleportFirstButton" type="button">FIRST FLOOR</button>
+            <button class="teleportFloorButton active" id="teleportGroundButton" type="button">GROUND FLOOR</button>
         </div>
         <!-- Landscape-phone Teleport Map: existing controls move here, never duplicated. -->
         <div id="teleportMobileRail" aria-label="Teleport map controls">
@@ -5710,7 +5710,6 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
       </div>
       <div class="hvsSecondaryHeading">MARIE — ADMIN ACCOUNT MANAGEMENT</div><label class="hvsField" for="hvsManageAdminSelect">EDIT EXISTING ADMIN OR CREATE NEW</label><select id="hvsManageAdminSelect" class="hvsTextInput"><option value="">CREATE A NEW ADMIN</option></select><label class="hvsField" for="hvsManageAdminUsername">ADMIN USERNAME</label><input id="hvsManageAdminUsername" class="hvsTextInput" maxlength="48"><label class="hvsField" for="hvsManageAdminPassword">NEW PASSWORD</label><input id="hvsManageAdminPassword" class="hvsTextInput" type="password" autocomplete="new-password" placeholder="Required for new admin; blank to keep existing"><label class="hvsField" for="hvsMarieVerifyPassword">MARIE'S CURRENT PASSWORD (REQUIRED)</label><input id="hvsMarieVerifyPassword" class="hvsTextInput" type="password" autocomplete="current-password"><div class="hvsFormActions"><button type="button" id="hvsManageAdminSave" class="hvsActionButton primary">SAVE ADMIN</button></div><p class="hvsSettingInfo">Only Marie can use these controls in the local demo. Real admin security requires a server.</p></div></div>
    <div id="hvsAuthNotice" role="status" aria-live="polite"></div>
-   <p class="hvsSettingInfo">Buyer accounts use Supabase. Your saved home is stored locally and online after SAVE. For cost-free login and alert testing before starting the stream, open <a href="account-test.html" target="_blank" rel="noopener" style="color:#ffcfb2;font-weight:700;text-decoration:underline">FREE ACCOUNT TEST</a>.</p>
  </div></div>
 </div>
 
@@ -6815,7 +6814,7 @@ const upstairsLayoutBedroom = document.getElementById('upstairsLayoutBedroom');
 const teleportMapTitle = document.getElementById('teleportMapTitle');
 const teleportJumpTargetsLayer = document.getElementById('teleportJumpTargetsLayer');
 
-const teleportFloorButtons = [teleportGroundButton, teleportFirstButton];
+const teleportFloorButtons = [teleportFirstButton, teleportGroundButton];
 
 const teleportPlans = {
     ground: teleportPlanGround,
@@ -13329,7 +13328,7 @@ window.addEventListener('keyup',event=>{
   css.textContent = `
     /* Match the existing floor button and plan image appearance. */
     #teleportFloorButtons #teleportBasementButton {font-size:inherit;}
-    #teleportMapStage[data-floor="basement"] #teleportYouAreHereLayer {display:none!important;}
+    /* Keep the calibrated player-position Lottie above every basement plan. */
     /* Same plan dimensions and 1.12s fade, above the plan and below teleport targets. */
     #teleportMapStage .hvsBasementKitchenOverlay {
       position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:fill;
