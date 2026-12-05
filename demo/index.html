@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-05-daylight-production">
+<meta name="hvs-release" content="2026-12-05-daylight-paused">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-12-05-daylight-production';
+  window.homeViewRelease='2026-12-05-daylight-paused';
 })();
 </script>
 
@@ -5500,6 +5500,10 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
 <script id="hvs-bedroom-daylight-controller">
 (() => {
   'use strict';
+
+  // Production pause while the daylight crash is investigated.
+  const daylightEnabled = false;
+  if (!daylightEnabled) return;
 
   // BEDROOM DAYLIGHT MESSAGE CONTRACT
   // Unreal offers: {"message":"daylight-system"}.
