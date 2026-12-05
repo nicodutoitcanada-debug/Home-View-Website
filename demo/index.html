@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-11-27-basement-production">
+<meta name="hvs-release" content="2026-12-05-daylight-production">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-11-27-basement-production';
+  window.homeViewRelease='2026-12-05-daylight-production';
 })();
 </script>
 
@@ -3040,11 +3040,10 @@ protected price storage, and user profile database.
 -->
 <style>
 /* ===============================================================
-   UPSTAIRS_LAYOUT_ROOM_PROMPT — one-time per locally saved user.
-   This popup is OUTSIDE #homeViewUI so we can temporarily conceal
-   existing menus without resetting, reflowing or destroying them.
+   Shared Home View glass invitation for bonus rooms and daylight.
+   Both cards leave the game interactive around the invitation.
    =============================================================== */
-#hvsLayoutRoomPrompt {
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer) {
     position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;
     padding:20px;box-sizing:border-box;
     /* NON-MODAL: keep the live game fully visible and interactive around the card. */
@@ -3053,10 +3052,10 @@ protected price storage, and user profile database.
     opacity:0;visibility:hidden;pointer-events:none;
     transition:opacity .32s ease,visibility 0s linear .32s;
 }
-#hvsLayoutRoomPrompt.is-open {
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer).is-open {
     opacity:1;visibility:visible;pointer-events:none;transition-delay:0s;
 }
-#hvsLayoutRoomDialog {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) {
     pointer-events:auto;
     width:min(430px,100%);max-height:min(90dvh,650px);overflow:auto;
     border:1px solid rgba(255,255,255,.23);border-radius:24px;
@@ -3071,30 +3070,30 @@ protected price storage, and user profile database.
     color:white;transform:translateY(18px) scale(.94);
     transition:transform .55s cubic-bezier(.22,1,.36,1);
 }
-#hvsLayoutRoomPrompt.is-open #hvsLayoutRoomDialog { transform:translateY(0) scale(1); }
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer).is-open :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) { transform:translateY(0) scale(1); }
 /* Match the existing upstairs selector's compact close icon. A dedicated
    balanced header keeps the title centered without overlapping the button. */
-#hvsLayoutRoomDialog .hvsLayoutOfferHeader {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .hvsLayoutOfferHeader {
     display:grid;grid-template-columns:28px minmax(0,1fr) 28px;
     align-items:center;column-gap:6px;margin:0 0 13px;
 }
-#hvsLayoutRoomDialog .layoutOfferTitle {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferTitle {
     grid-column:2;grid-row:1;min-width:0;
     font-weight:700;letter-spacing:.09em;font-size:21px;
     line-height:1.2;text-align:center;margin:0;
 }
-#hvsLayoutRoomDialog .layoutOfferDescription {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDescription {
     font-size:14px;line-height:1.45;font-weight:300;color:rgba(255,255,255,.88);
     margin:0 0 19px;text-align:center;
 }
-#hvsLayoutRoomDialog .layoutOfferButtons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferButtons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 #hvsLayoutRoomDialog .hvsLayoutPreviewChoice {min-width:0;display:flex;flex-direction:column;gap:8px;}
 #hvsLayoutRoomDialog .hvsLayoutPreviewImage {
     display:block;width:100%;height:clamp(105px,20vh,190px);object-fit:contain;
     box-sizing:border-box;padding:3px;border:0;border-radius:12px;background:transparent;
 }
-#hvsLayoutRoomDialog .layoutChoiceButton {width:100%;min-height:47px;height:auto;padding:10px 7px;font-size:12px;white-space:normal;overflow-wrap:break-word;}
-#hvsLayoutRoomClose {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutChoiceButton {width:100%;min-height:47px;height:auto;padding:10px 7px;font-size:12px;white-space:normal;overflow-wrap:break-word;}
+:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose) {
     grid-column:3;grid-row:1;justify-self:end;display:grid;place-items:center;
     width:28px;height:28px;margin:0;padding:0;min-width:28px;min-height:28px;
     border:0;border-radius:50%;
@@ -3102,28 +3101,28 @@ protected price storage, and user profile database.
     font:600 20px/1 "HomeView Myriad",Arial,sans-serif;
     cursor:pointer;touch-action:manipulation;
 }
-#hvsLayoutRoomClose:focus-visible {outline:2px solid #fff;outline-offset:2px;}
-#hvsLayoutRoomDialog .layoutOfferDismiss {
+:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose):focus-visible {outline:2px solid #fff;outline-offset:2px;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDismiss {
     display:block;margin:16px auto 0;border:0;background:transparent;cursor:pointer;
     padding:7px 15px;color:rgba(255,255,255,.7);font:600 12px "HomeView Myriad",Arial,sans-serif;
 }
-#hvsLayoutRoomDialog .layoutOfferDismiss:hover {color:#fff;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDismiss:hover {color:#fff;}
 #hvsLayoutRoomDialog .layoutOfferFoot {
     margin:13px 0 0;text-align:center;color:rgba(255,255,255,.61);font-size:11px;font-weight:300;
 }
 /* The lounge offer is deliberately non-modal. Existing Home View controls,
    Pixel Streaming input and status UI remain available around the card. */
 @media(max-width:500px){
-    #hvsLayoutRoomDialog {padding:18px 15px;border-radius:19px;}
-    #hvsLayoutRoomDialog .layoutOfferTitle {font-size:17px;}
-    #hvsLayoutRoomDialog .layoutOfferDescription {font-size:12px;}
-    #hvsLayoutRoomDialog .layoutOfferButtons {gap:8px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) {padding:18px 15px;border-radius:19px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferTitle {font-size:17px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDescription {font-size:12px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferButtons {gap:8px;}
     #hvsLayoutRoomDialog .hvsLayoutPreviewChoice {gap:5px;}
     #hvsLayoutRoomDialog .hvsLayoutPreviewImage {height:clamp(76px,22vh,130px);padding:2px;border-radius:8px;}
-    #hvsLayoutRoomDialog .layoutChoiceButton {min-height:39px;padding:8px 5px;font-size:10px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutChoiceButton {min-height:39px;padding:8px 5px;font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce){
-    #hvsLayoutRoomPrompt,#hvsLayoutRoomDialog {transition-duration:.01ms !important;}
+    :is(#hvsLayoutRoomPrompt, #hvsDaylightOffer),:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) {transition-duration:.01ms !important;}
 }
 </style>
 
@@ -4454,7 +4453,7 @@ html::-webkit-scrollbar-thumb:hover, html *::-webkit-scrollbar-thumb:hover {
 #hvsAfkOverlay .hvsSystemCard,#hvsSessionScreen .hvsSystemCard {
   --hvs-glass-radius:13px;--hvs-glass-sat:120%;
 }
-#hvsLayoutRoomDialog,#hvsPropertyDialog {--hvs-glass-radius:12px;--hvs-glass-sat:120%;}
+#hvsLayoutRoomDialog,#hvsDaylightOfferDialog,#hvsPropertyDialog {--hvs-glass-radius:12px;--hvs-glass-sat:120%;}
 
 /* The selectors below correspond to the SAME state changes that already
    slide/fade the real windows in. Animations naturally restart at re-open.
@@ -4472,6 +4471,7 @@ body.cost-open #homeViewUI.is-ready #calculatorMenuWrapper .hvsGlass,
 #hvsAfkOverlay.is-visible .hvsSystemCard,
 #hvsSessionScreen.is-visible .hvsSystemCard,
 #hvsLayoutRoomPrompt.is-open #hvsLayoutRoomDialog,
+#hvsDaylightOffer.is-open #hvsDaylightOfferDialog,
 #hvsPropertyPrompt.is-open #hvsPropertyDialog {
   animation: hvsGlassOpenBlur 2550ms cubic-bezier(.35,0,.18,1) both;
 }
@@ -4491,6 +4491,7 @@ body.cost-open #homeViewUI.is-ready #calculatorMenuWrapper .hvsGlass,
   #hvsAfkOverlay.is-visible .hvsSystemCard,
   #hvsSessionScreen.is-visible .hvsSystemCard,
   #hvsLayoutRoomPrompt.is-open #hvsLayoutRoomDialog,
+  #hvsDaylightOffer.is-open #hvsDaylightOfferDialog,
   #hvsPropertyPrompt.is-open #hvsPropertyDialog {
     animation-duration: 120ms;
   }
@@ -5153,8 +5154,866 @@ document.addEventListener('DOMContentLoaded',()=>{
 body:is(.hvs-session-ending,.hvs-session-ended)>:not(#hvsSessionScreen):not(#video-container):not(script):not(style){display:none!important;pointer-events:none!important}
 body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:2147483000!important}
 </style>
+<style id="hvs-bedroom-daylight-style">
+  #hvsDaylightShowcase {
+    color: #fffaf2;
+    font: 16px/1.35 "HomeView Myriad", Arial, sans-serif;
+    box-sizing: border-box;
+  }
+  #hvsDaylightShowcase[hidden], #hvsDaylightShowcase [hidden] { display: none; }
+  #hvsDaylightOfferDialog .layoutOfferButtons {
+    grid-template-columns: minmax(0, 220px);
+    justify-content: center;
+  }
+  #hvsDaylightOfferStatus { margin: 10px 0 0; }
+  #hvsDaylightShowcase .layoutChoiceButton {
+    width: auto;
+    min-height: 44px;
+    padding: 0 14px;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  #hvsDaylightShowcase {
+    position: fixed;
+    inset: 0;
+    z-index: 11850;
+    --daylight-accent: #ffc375;
+    --daylight-glass: #33261ebd;
+    --daylight-edge: #e9ccab31;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #hvsDaylightShowcase.is-night {
+    --daylight-accent: #8dcdff;
+    --daylight-glass: #182436cf;
+    --daylight-edge: #a6cdff36;
+  }
+  body.hvs-bedroom-daylight #homeViewUI,
+  body.hvs-bedroom-daylight #hvsGameSoundButton { visibility: hidden !important; }
+  /* Some map layers and the floating Edit icon set their own visibility. */
+  body.hvs-bedroom-daylight :is(#teleportMenuWrapper, #hvsFloatingPersonalize, #editButton) {
+    display: none !important;
+  }
+  #hvsDaylightControls {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  #hvsDaylightControls button { pointer-events: auto; }
+  #hvsDaylightDialArea {
+    position: absolute;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: min(65vw, clamp(148px, 36vh, 265px));
+    width: min(65vw, clamp(148px, 36dvh, 265px));
+    aspect-ratio: 252 / 246;
+  }
+  #hvsDaylightCameras button, #hvsDaylightClose { position: absolute; }
+  /* Follow the arc from the low end up to the Exit button. Keep the hit zone clear. */
+  #hvsDaylightCameras [data-camera="01"] { right: calc(92% + 12px); bottom: 13%; }
+  #hvsDaylightCameras [data-camera="02"] { right: calc(62% + 23px); bottom: calc(79% + 19px); }
+  #hvsDaylightClose { right: 6%; bottom: calc(94% + 19px); }
+  #hvsDaylightShowcase:not([data-phase="active"]) #hvsDaylightClose {
+    right: 0;
+    bottom: 4px;
+  }
+  #hvsDaylightMonthButton {
+    position: absolute;
+    left: 46%;
+    bottom: max(21px, calc(env(safe-area-inset-bottom) + 9px));
+    transform: translateX(-50%);
+  }
+  #hvsDaylightMonthPicker {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+             max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: rgba(0, 0, 0, .17);
+  }
+  #hvsDaylightMonthDialog { max-height: 100%; transform: none; }
+  #hvsDaylightMonthDialog .layoutOfferButtons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #hvsDaylightMonthDialog .layoutChoiceButton { padding: 0 5px; }
+  @media (max-height: 430px) and (orientation: landscape) {
+    #hvsDaylightMonthDialog .layoutOfferButtons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #hvsDaylightMonthDialog { padding-block: 12px; }
+  }
+  @media (max-width: 580px) and (orientation: portrait) {
+    #hvsDaylightDialArea { width: min(58vw, clamp(148px, 36dvh, 265px)); }
+    #hvsDaylightCameras [data-camera="01"] { bottom: calc(13% + 32px); }
+    #hvsDaylightMonthButton {
+      left: max(12px, env(safe-area-inset-left));
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform: none;
+    }
+  }
+  @media (max-width: 750px) {
+    #hvsDaylightShowcase .layoutChoiceButton { padding-inline: 9px; }
+    #hvsDaylightMonthDialog .layoutChoiceButton { padding-inline: 3px; }
+  }
+  #hvsDaylightShowcase button.is-pending { border-style: dashed; }
+  #hvsDaylightShowcase button:is(:disabled, [aria-disabled="true"]) { opacity: .6; cursor: default; }
+  #hvsDaylightStart:focus-visible, #hvsDaylightLater:focus-visible, #hvsDaylightShowcase button:focus-visible,
+  #hvsDaylightSlider:focus-visible { outline: 2px solid #fff0ca; outline-offset: 2px; }
+  #hvsDaylightStatus {
+    position: absolute;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    width: max-content;
+    max-width: min(340px, calc(100% - 40px));
+    padding: 8px 14px;
+    border-radius: 12px;
+    text-align: center;
+    color: #fffaf2;
+    background: #1b1714e8;
+  }
+  #hvsDaylightStatus:empty { display: none; }
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightStatus {
+    top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+    right: max(14px, env(safe-area-inset-right));
+    left: auto;
+    bottom: auto;
+    transform: none;
+  }
+  #hvsDaylightSlider {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    pointer-events: none;
+    border-radius: 22px;
+  }
+  .hvsDaylightDialGlass {
+    position: absolute;
+    /* Extend past the track, knob and tick marks along the full quarter arc. */
+    inset: 8% 1% 4% 9%;
+    border: 1px solid var(--daylight-edge);
+    border-radius: 86% 12% 13% 9% / 88% 13% 12% 9%;
+    background: var(--daylight-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 27px #0002;
+  }
+  .hvsDaylightDial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .hvsDaylightTrack { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+  #hvsDaylightFill { stroke: var(--daylight-accent); }
+  .hvsDaylightHit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 47px;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    pointer-events: stroke;
+    cursor: grab;
+    touch-action: none;
+  }
+  .hvsDaylightHit:active { cursor: grabbing; }
+  #hvsDaylightKnob {
+    fill: #fff5df;
+    stroke: var(--daylight-accent);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 2px 4px #0008);
+  }
+  .hvsDaylightReadout {
+    position: absolute;
+    left: 48%;
+    right: 9%;
+    bottom: 15%;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .hvsDaylightCelestialIcon {
+    display: block;
+    width: clamp(40px, 8vh, 70px);
+    width: clamp(40px, 8dvh, 70px);
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .hvsDaylightCelestialIcon > g {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: opacity 160ms linear, transform 160ms linear;
+  }
+  .hvsDaylightCrescent {
+    opacity: var(--crescent-opacity, 0);
+    transform: scale(var(--crescent-scale, 0));
+  }
+  .hvsDaylightStars > g {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 160ms linear, transform 160ms linear;
+  }
+  .hvsDaylightStarLarge {
+    opacity: var(--star-large, 0);
+    transform: scale(var(--star-large, 0));
+  }
+  .hvsDaylightStarSmall {
+    opacity: var(--star-small, 0);
+    transform: scale(var(--star-small, 0));
+  }
+  .hvsDaylightSunDisc {
+    opacity: var(--sun-opacity, 1);
+    transform: scale(var(--sun-scale, 1));
+  }
+  .hvsDaylightSunRays {
+    opacity: var(--ray-scale, 1);
+    transform: rotate(var(--ray-angle, -16deg)) scale(var(--ray-scale, 1));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hvsDaylightCelestialIcon g { transition: none; }
+  }
+  .hvsDaylightCrescent { filter: drop-shadow(0 0 3px #79b8ff8c); }
+  .hvsDaylightSunDisc {
+    filter: drop-shadow(0 0 3px #ffd665b0);
+  }
+  .hvsDaylightSunRays { filter: drop-shadow(0 0 1.7px #ffe9a592); }
+  .hvsDaylightStars { filter: drop-shadow(0 0 2px #e5f1ffae); }
+  #hvsDaylightTouchReadout {
+    display: none;
+    position: absolute;
+    top: max(10px, calc(env(safe-area-inset-top) + 6px));
+    left: max(12px, calc(env(safe-area-inset-left) + 6px));
+    pointer-events: none;
+    align-items: center;
+    gap: 4px;
+    color: #fffdf6;
+    white-space: nowrap;
+    text-shadow: 0 1px 5px #000, 0 0 12px #0008;
+    font-size: clamp(16px, 3.4vh, 24px);
+    font-variant-numeric: tabular-nums;
+  }
+  #hvsDaylightTouchReadout .hvsDaylightCelestialIcon {
+    width: clamp(34px, 8vh, 53px);
+    width: clamp(34px, 8dvh, 53px);
+  }
+  @media (any-pointer: coarse), (pointer: coarse) {
+    #hvsDaylightShowcase[data-phase="active"] #hvsDaylightTouchReadout {
+      display: inline-flex;
+    }
+  }
+  #hvsDaylightTime {
+    font-size: clamp(15px, 3vh, 25px);
+    font-size: clamp(15px, 3dvh, 25px);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 4px #000a;
+  }
+</style>
 </head><body>
 <div id="video-container" tabindex="0"></div>
+<!-- BEDROOM DAYLIGHT SHOWCASE — offer, camera controls and curved time-of-day slider. -->
+<div id="hvsDaylightOffer" role="presentation" aria-hidden="true">
+  <section id="hvsDaylightOfferDialog" role="dialog" aria-modal="false"
+           aria-labelledby="hvsDaylightOfferTitle" aria-describedby="hvsDaylightOfferDescription">
+    <div class="hvsLayoutOfferHeader">
+      <h2 id="hvsDaylightOfferTitle" class="layoutOfferTitle">SEE THIS ROOM IN A DIFFERENT LIGHT</h2>
+      <button id="hvsDaylightOfferClose" type="button" aria-label="Dismiss daylight invitation">×</button>
+    </div>
+    <p id="hvsDaylightOfferDescription" class="layoutOfferDescription">Explore the bedroom from day to night.</p>
+    <div class="layoutOfferButtons">
+      <button id="hvsDaylightStart" class="layoutChoiceButton is-selected" type="button">VIEW DAYLIGHT</button>
+    </div>
+    <button id="hvsDaylightLater" class="layoutOfferDismiss" type="button">MAYBE LATER</button>
+    <p id="hvsDaylightOfferStatus" class="layoutOfferDescription" role="status" hidden></p>
+  </section>
+</div>
+<section id="hvsDaylightShowcase" hidden role="dialog" aria-modal="true" aria-label="Bedroom daylight preview" data-phase="idle">
+  <div id="hvsDaylightControls">
+    <button type="button" id="hvsDaylightMonthButton" class="layoutChoiceButton"
+            aria-controls="hvsDaylightMonthPicker" aria-haspopup="dialog" aria-expanded="false" hidden>SELECT MONTH</button>
+    <div id="hvsDaylightDialArea">
+      <div id="hvsDaylightCameras" role="group" aria-label="Bedroom camera views" hidden>
+        <button type="button" class="layoutChoiceButton" data-camera="01" aria-label="Camera view 1" aria-pressed="false">VIEW 1</button>
+        <button type="button" class="layoutChoiceButton" data-camera="02" aria-label="Camera view 2" aria-pressed="false">VIEW 2</button>
+      </div>
+      <button type="button" id="hvsDaylightClose" class="layoutChoiceButton">Exit daylight</button>
+      <div id="hvsDaylightSlider" hidden tabindex="0" role="slider" aria-label="Time of day"
+           aria-valuemin="0" aria-valuemax="1439" aria-valuenow="930" aria-valuetext="3:30 PM">
+        <div class="hvsDaylightDialGlass" aria-hidden="true"></div>
+        <svg class="hvsDaylightDial" viewBox="0 0 252 246" aria-hidden="true">
+          <path class="hvsDaylightTrack" d="M44 211 A170 170 0 0 1 214 41" stroke="#fff5df" opacity=".55"/>
+          <path class="hvsDaylightTrack" id="hvsDaylightFill" d="M44 211 A170 170 0 0 1 214 41" pathLength="1"/>
+          <path d="M38 211 H51 M88 85 l10 10 M214 34 V48" stroke="#fff5df" stroke-width="2.4" stroke-linecap="round"/>
+          <circle id="hvsDaylightKnob" cx="44" cy="211" r="10"/>
+          <path class="hvsDaylightHit" d="M44 211 A170 170 0 0 1 214 41"/>
+        </svg>
+        <div class="hvsDaylightReadout" aria-hidden="true">
+          <svg id="hvsDaylightCelestialIcon" class="hvsDaylightCelestialIcon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <!-- Transparent canvas. The crescent opening is part of the path. -->
+            <g class="hvsDaylightCrescent" fill="#1464bd">
+              <path d="M49 30 A24 24 0 1 0 66 51 A19 19 0 1 1 49 30 Z"/>
+            </g>
+            <g class="hvsDaylightSunRays" fill="none" stroke="#fffdf6" stroke-width="2.8" stroke-linecap="round">
+              <path d="M50 9v12 M50 79v12 M9 50h12 M79 50h12 M21 21l8.5 8.5 M70.5 70.5L79 79 M21 79l8.5-8.5 M70.5 29.5L79 21"/>
+            </g>
+            <g class="hvsDaylightSunDisc">
+              <circle cx="50" cy="50" r="16.8" fill="#d6a705" stroke="#fffdf6" stroke-width="3.1"/>
+            </g>
+            <g class="hvsDaylightStars" fill="#fffdf6">
+              <g class="hvsDaylightStarLarge">
+                <path d="M60 17 Q60.7 21.5 65 22 Q60.7 22.6 60 27 Q59.4 22.6 55 22 Q59.4 21.5 60 17 Z"/>
+              </g>
+              <g class="hvsDaylightStarSmall">
+                <path d="M66 28 Q66.5 30.7 69.2 31.2 Q66.5 31.7 66 34.4 Q65.5 31.7 62.8 31.2 Q65.5 30.7 66 28 Z"/>
+              </g>
+            </g>
+          </svg>
+          <span id="hvsDaylightTime">3:30 PM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="hvsDaylightTouchReadout" aria-hidden="true">
+    <span id="hvsDaylightTouchTime">3:30 PM</span>
+  </div>
+  <p id="hvsDaylightStatus" role="status"></p>
+  <div id="hvsDaylightMonthPicker" hidden>
+    <section id="hvsDaylightMonthDialog" role="dialog" aria-modal="true" aria-labelledby="hvsDaylightMonthTitle">
+      <div class="hvsLayoutOfferHeader">
+        <h2 id="hvsDaylightMonthTitle" class="layoutOfferTitle">SELECT MONTH</h2>
+        <button type="button" id="hvsDaylightMonthClose" aria-label="Close month selector">×</button>
+      </div>
+      <div class="layoutOfferButtons" role="group" aria-label="Months">
+        <button type="button" class="layoutChoiceButton" data-month="01" aria-pressed="false">January</button>
+        <button type="button" class="layoutChoiceButton" data-month="02" aria-pressed="false">February</button>
+        <button type="button" class="layoutChoiceButton" data-month="03" aria-pressed="false">March</button>
+        <button type="button" class="layoutChoiceButton" data-month="04" aria-pressed="false">April</button>
+        <button type="button" class="layoutChoiceButton" data-month="05" aria-pressed="false">May</button>
+        <button type="button" class="layoutChoiceButton" data-month="06" aria-pressed="false">June</button>
+        <button type="button" class="layoutChoiceButton" data-month="07" aria-pressed="false">July</button>
+        <button type="button" class="layoutChoiceButton" data-month="08" aria-pressed="false">August</button>
+        <button type="button" class="layoutChoiceButton" data-month="09" aria-pressed="false">September</button>
+        <button type="button" class="layoutChoiceButton" data-month="10" aria-pressed="false">October</button>
+        <button type="button" class="layoutChoiceButton" data-month="11" aria-pressed="false">November</button>
+        <button type="button" class="layoutChoiceButton" data-month="12" aria-pressed="false">December</button>
+      </div>
+    </section>
+  </div>
+</section>
+<script id="hvs-bedroom-daylight-controller">
+(() => {
+  'use strict';
+
+  // BEDROOM DAYLIGHT MESSAGE CONTRACT
+  // Unreal offers: {"message":"daylight-system"}.
+  // Browser sends: {"load":"daylight-system"}, {"end":"daylight-system"},
+  // {"daylight_camera":"01"} or {"daylight_camera":"02"}, {"day_time":"15.5"} (decimal hours as a string).
+  // Browser sends {"daylight_month":"12"} using two-digit strings 01 through 12.
+  // Unreal reports ready/time with day_time and mode; ready/camera-changed with camera.
+  // ready/month-changed carry the applied month. The month-unavailable error also
+  // carries the month Unreal kept. ended and existing errors retain their formats.
+  // The original Unreal response contract uses HH:mm. Accept decimal responses too,
+  // in case Unreal reuses the input representation for its output.
+  const feature = 'daylight-system';
+  const offer = document.getElementById('hvsDaylightOffer');
+  const offerStatus = document.getElementById('hvsDaylightOfferStatus');
+  const showcase = document.getElementById('hvsDaylightShowcase');
+  const status = document.getElementById('hvsDaylightStatus');
+  const close = document.getElementById('hvsDaylightClose');
+  const cameras = document.getElementById('hvsDaylightCameras');
+  const cameraButtons = [...cameras.querySelectorAll('button')];
+  const controls = document.getElementById('hvsDaylightControls');
+  const monthButton = document.getElementById('hvsDaylightMonthButton');
+  const monthPicker = document.getElementById('hvsDaylightMonthPicker');
+  const monthClose = document.getElementById('hvsDaylightMonthClose');
+  const monthOptions = new Map([...monthPicker.querySelectorAll('[data-month]')]
+    .map(button => [button.dataset.month, button]));
+  const slider = document.getElementById('hvsDaylightSlider');
+  const dial = slider.querySelector('.hvsDaylightDial');
+  const dragTrack = slider.querySelector('.hvsDaylightHit');
+  const clock = document.getElementById('hvsDaylightTime');
+  const touchReadout = document.getElementById('hvsDaylightTouchReadout');
+  const touchClock = document.getElementById('hvsDaylightTouchTime');
+  const touchIcon = document.getElementById('hvsDaylightCelestialIcon').cloneNode(true);
+  touchIcon.removeAttribute('id');
+  touchReadout.prepend(touchIcon);
+  const fill = document.getElementById('hvsDaylightFill');
+  const knob = document.getElementById('hvsDaylightKnob');
+  const latestMinute = 23 * 60 + 59;
+  const initialMinute = 15 * 60 + 30;
+  const scrubInterval = 100;
+  const center = { x: 214, y: 211 };
+  const radius = 170;
+  let phase = 'idle';
+  let offerUntil = 0;
+  let offerTimer;
+  let phaseTimer;
+  let cameraTimer;
+  let pendingCamera = null;
+  let activeCamera = null;
+  const monthConfirmationTimeout = 'Unreal has not confirmed the month. Try again.';
+  let monthTimer;
+  let pendingMonth = null;
+  let activeMonth = null;
+  let previousFocus = null;
+  const previousInert = new Map();
+  let minute = initialMinute;
+  let pointerId = null;
+  let scrubTimer;
+  let queuedMinute = null;
+  let lastScrubAt = -Infinity;
+  let lastSentMinute = null;
+  let manualRequested = false;
+  let manualEchoUntil = 0;
+
+  function send(payload) {
+    return window.homeViewSend?.(payload) === true;
+  }
+
+  // Ease each layer separately so the crescent and disc overlap at twilight,
+  // with the rays growing and the two stars fading at different points.
+  function easeCelestialEdge(value, start, end) {
+    const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function renderCelestialIcon(minutes) {
+    // A time-driven pose lets dragging retrace the same frames in either direction.
+    // Let each transition unfold across three hours around the day/night boundary.
+    const day = easeCelestialEdge(minutes, 270, 450)
+      * (1 - easeCelestialEdge(minutes, 1050, 1230));
+    const disc = easeCelestialEdge(day, .1, .74);
+    const rays = easeCelestialEdge(day, .46, 1);
+    const crescent = 1 - easeCelestialEdge(day, .08, .76);
+    const style = showcase.style;
+    style.setProperty('--crescent-opacity', 1 - easeCelestialEdge(day, .43, .78));
+    style.setProperty('--crescent-scale', crescent);
+    style.setProperty('--sun-scale', disc);
+    style.setProperty('--sun-opacity', easeCelestialEdge(day, .08, .36));
+    style.setProperty('--ray-scale', rays);
+    style.setProperty('--ray-angle', (58 - 74 * rays) + 'deg');
+    style.setProperty('--star-large', 1 - easeCelestialEdge(day, .36, .94));
+    style.setProperty('--star-small', 1 - easeCelestialEdge(day, .3, .8));
+  }
+
+  function renderTime(value) {
+    minute = value;
+    const hours = Math.floor(value / 60);
+    const minutes = String(value % 60).padStart(2, '0');
+    const label = (hours % 12 || 12) + ':' + minutes + (hours < 12 ? ' AM' : ' PM');
+    const progress = value / latestMinute;
+    const angle = progress * Math.PI / 2;
+    showcase.classList.toggle('is-night', hours < 6 || hours >= 19);
+    renderCelestialIcon(value);
+    clock.textContent = touchClock.textContent = label;
+    slider.setAttribute('aria-valuenow', String(value));
+    slider.setAttribute('aria-valuetext', label);
+    fill.setAttribute('stroke-dasharray', progress + ' 1');
+    knob.setAttribute('cx', center.x - radius * Math.cos(angle));
+    knob.setAttribute('cy', center.y - radius * Math.sin(angle));
+  }
+
+  function readTime(value) {
+    if (typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+      const [hours, minutes] = value.split(':').map(Number);
+      return hours * 60 + minutes;
+    }
+    if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d+(\.\d+)?$/.test(value))) return null;
+    const hours = Number(value);
+    return hours >= 0 && hours < 24 ? Math.min(latestMinute, Math.round(hours * 60)) : null;
+  }
+
+  function hideOffer() {
+    clearTimeout(offerTimer);
+    offerUntil = 0;
+    offer.classList.remove('is-open');
+    offer.setAttribute('aria-hidden', 'true');
+    if (offer.contains(document.activeElement)) document.activeElement.blur?.();
+    offerStatus.hidden = true;
+  }
+
+  function showOfferWhenReady() {
+    if (Date.now() >= offerUntil || phase !== 'idle' || window.homeViewCanOpenUi?.() === false) return;
+    if (window.homeViewLevelReady === true && !document.body.classList.contains('hvs-movie-active')) {
+      offer.classList.add('is-open');
+      offer.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function invite() {
+    if (phase !== 'idle' || window.homeViewCanOpenUi?.() === false) return;
+    clearTimeout(offerTimer);
+    offerUntil = Date.now() + 20000;
+    offerTimer = setTimeout(hideOffer, 20000);
+    showOfferWhenReady();
+  }
+
+  function setPhase(next, message = '') {
+    clearTimeout(phaseTimer);
+    phase = next;
+    showcase.dataset.phase = next;
+    showcase.hidden = next === 'idle';
+    cameras.hidden = slider.hidden = monthButton.hidden = next !== 'active';
+    if (next !== 'active') {
+      closeMonthPicker();
+      clearTimeout(monthTimer);
+      pendingMonth = null;
+      if (next === 'idle') activeMonth = null;
+      renderMonth();
+    }
+    close.disabled = next === 'restoring';
+    showcase.tabIndex = -1;
+    close.textContent = next === 'starting' ? 'Cancel' : 'Exit daylight';
+    status.textContent = message;
+  }
+
+  function lockGameUi() {
+    const focused = document.activeElement;
+    const game = document.getElementById('video-container');
+    previousFocus = offer.contains(focused) || focused?.closest?.('#teleportMenuWrapper')
+      ? (game?.querySelector('[tabindex]') ?? game)
+      : focused;
+    for (const id of ['homeViewUI', 'video-container', 'hvsGameSoundButton']) {
+      const element = document.getElementById(id);
+      if (!element) continue;
+      previousInert.set(element, element.inert);
+      element.inert = true;
+    }
+    document.body.classList.add('hvs-bedroom-daylight');
+    window.homeViewCloseTeleportForDaylight?.();
+  }
+
+  function reset(restoreFocus = false) {
+    hideOffer();
+    clearTimeout(cameraTimer);
+    clearTimeout(scrubTimer);
+    const captured = pointerId;
+    pointerId = queuedMinute = lastSentMinute = null;
+    if (captured !== null && dragTrack.hasPointerCapture(captured)) dragTrack.releasePointerCapture(captured);
+    lastScrubAt = -Infinity;
+    manualRequested = false;
+    manualEchoUntil = 0;
+    activeCamera = pendingCamera = null;
+    renderCameras();
+    setPhase('idle');
+    document.body.classList.remove('hvs-bedroom-daylight');
+    for (const [element, wasInert] of previousInert) element.inert = wasInert;
+    previousInert.clear();
+    if (restoreFocus && previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    previousFocus = null;
+  }
+
+  function start() {
+    if (phase !== 'idle' || !offer.classList.contains('is-open')) return;
+    lockGameUi();
+    hideOffer();
+    renderTime(initialMinute);
+    setPhase('starting', 'Opening daylight preview...');
+    close.focus({ preventScroll: true });
+    if (!send({ load: feature })) {
+      reset();
+      invite();
+      offerStatus.textContent = 'The stream is unavailable. Try again when connected.';
+      offerStatus.hidden = false;
+      if (offer.classList.contains('is-open')) document.getElementById('hvsDaylightStart').focus({ preventScroll: true });
+      return;
+    }
+    if (phase === 'starting') phaseTimer = setTimeout(() => {
+      status.textContent = 'Still waiting for Unreal. You can cancel and return to the room.';
+    }, 18000);
+  }
+
+  function allowExitRetry(message) {
+    close.disabled = false;
+    close.textContent = 'Retry exit';
+    status.textContent = message;
+    close.focus({ preventScroll: true });
+  }
+
+  function stop() {
+    if (phase === 'idle' || close.disabled) return;
+    clearTimeout(scrubTimer);
+    clearTimeout(cameraTimer);
+    queuedMinute = null;
+    setPhase('restoring', 'Returning to the bedroom...');
+    showcase.focus({ preventScroll: true });
+    // Set the restoring phase before sending so a late ready cannot reopen the controls.
+    if (!send({ end: feature })) {
+      allowExitRetry('The exit message could not be sent. Retry when the stream is connected.');
+      return;
+    }
+    if (phase === 'restoring' && close.disabled) phaseTimer = setTimeout(() => {
+      allowExitRetry('Still waiting for Unreal to restore the room.');
+    }, 12000);
+  }
+
+  function renderCameras() {
+    for (const button of cameraButtons) {
+      const selected = button.dataset.camera === activeCamera;
+      button.setAttribute('aria-pressed', String(selected));
+      button.classList.toggle('is-selected', selected);
+      button.classList.toggle('is-pending', button.dataset.camera === pendingCamera);
+    }
+  }
+
+  function chooseCamera(camera) {
+    if (phase !== 'active' || camera === pendingCamera || (pendingCamera === null && camera === activeCamera)) return;
+    clearTimeout(cameraTimer);
+    pendingCamera = camera;
+    renderCameras();
+    status.textContent = '';
+    if (!send({ daylight_camera: camera })) {
+      cameraUnavailable('The camera request could not be sent.');
+    } else if (pendingCamera !== null) {
+      cameraTimer = setTimeout(() => cameraUnavailable('Unreal has not confirmed the view. Try again.'), 6500);
+    }
+  }
+
+  function cameraUnavailable(message) {
+    clearTimeout(cameraTimer);
+    pendingCamera = null;
+    renderCameras();
+    status.textContent = message;
+  }
+
+  function renderMonth() {
+    const current = monthOptions.get(activeMonth)?.textContent;
+    monthButton.textContent = pendingMonth ? 'CHANGING MONTH…' : (current ? 'MONTH · ' + current.toUpperCase() : 'SELECT MONTH');
+    monthButton.setAttribute('aria-label', current ? 'Select month, current month ' + current : 'Select month');
+    monthButton.setAttribute('aria-disabled', String(pendingMonth !== null));
+    for (const [month, button] of monthOptions) {
+      button.classList.toggle('is-selected', month === activeMonth);
+      button.setAttribute('aria-pressed', String(month === activeMonth));
+    }
+  }
+
+  function openMonthPicker() {
+    if (phase !== 'active' || pendingMonth !== null) return;
+    monthPicker.hidden = false;
+    controls.inert = true;
+    monthButton.setAttribute('aria-expanded', 'true');
+    (monthOptions.get(activeMonth) ?? monthOptions.values().next().value).focus({ preventScroll: true });
+  }
+
+  function closeMonthPicker(restoreFocus = false) {
+    if (monthPicker.hidden) return;
+    monthPicker.hidden = true;
+    controls.inert = false;
+    monthButton.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) monthButton.focus({ preventScroll: true });
+  }
+
+  function monthUnavailable(message) {
+    clearTimeout(monthTimer);
+    pendingMonth = null;
+    renderMonth();
+    status.textContent = message;
+  }
+
+  function chooseMonth(month) {
+    if (phase !== 'active' || pendingMonth !== null || !monthOptions.has(month)) return;
+    closeMonthPicker(true);
+    if (month === activeMonth) return;
+    pendingMonth = month;
+    renderMonth();
+    status.textContent = '';
+    if (!send({ daylight_month: month })) {
+      monthUnavailable('The month request could not be sent.');
+    } else if (pendingMonth !== null) {
+      monthTimer = setTimeout(() => monthUnavailable(monthConfirmationTimeout), 6500);
+    }
+  }
+
+  function flushScrub() {
+    clearTimeout(scrubTimer);
+    scrubTimer = undefined;
+    if (phase !== 'active' || queuedMinute === null) return;
+    const requested = queuedMinute;
+    queuedMinute = null;
+    if (requested === lastSentMinute) return;
+    // Round up at six decimal places so floating-point conversion cannot
+    // land just below the requested minute. 15:30 still sends exactly "15.5".
+    const decimalHours = String(Math.ceil(requested * 1000000 / 60) / 1000000);
+    const wasManual = manualRequested;
+    manualRequested = true;
+    manualEchoUntil = performance.now() + 1500;
+    lastScrubAt = performance.now();
+    const previousSentMinute = lastSentMinute;
+    lastSentMinute = requested;
+    if (!send({ day_time: decimalHours })) {
+      manualRequested = wasManual;
+      lastSentMinute = previousSentMinute;
+      manualEchoUntil = 0;
+      status.textContent = 'The time change could not be sent. Try the slider again.';
+    } else if (status.textContent === 'The time change could not be sent. Try the slider again.') {
+      status.textContent = '';
+    }
+  }
+
+  function setManualTime(value) {
+    const next = Math.min(latestMinute, Math.max(0, value));
+    renderTime(next);
+    if (next === lastSentMinute) {
+      queuedMinute = null;
+      return;
+    }
+    queuedMinute = next;
+    const wait = scrubInterval - (performance.now() - lastScrubAt);
+    if (wait <= 0) flushScrub();
+    else if (scrubTimer === undefined) scrubTimer = setTimeout(flushScrub, wait);
+  }
+
+  function scrubAt(event) {
+    const rect = dial.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const left = center.x - (event.clientX - rect.left) * 252 / rect.width;
+    const up = center.y - (event.clientY - rect.top) * 246 / rect.height;
+    const angle = left <= 0 && up <= 0
+      ? (up > left ? Math.PI / 2 : 0)
+      : Math.atan2(Math.max(0, up), Math.max(0, left));
+    setManualTime(Math.round(angle / (Math.PI / 2) * latestMinute));
+  }
+
+  dragTrack.addEventListener('pointerdown', event => {
+    if (phase !== 'active' || pointerId !== null || event.button !== 0) return;
+    event.preventDefault();
+    slider.focus({ preventScroll: true });
+    pointerId = event.pointerId;
+    dragTrack.setPointerCapture(pointerId);
+    scrubAt(event);
+  });
+  dragTrack.addEventListener('pointermove', event => {
+    if (phase === 'active' && event.pointerId === pointerId) scrubAt(event);
+  });
+  function endScrub(event) {
+    if (event.pointerId !== pointerId) return;
+    if (event.type === 'pointerup' && phase === 'active') scrubAt(event);
+    pointerId = null;
+    // The queued final value still goes out even when the finger leaves the track.
+  }
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) dragTrack.addEventListener(name, endScrub);
+  slider.addEventListener('keydown', event => {
+    const steps = { ArrowLeft: -1, ArrowDown: -1, ArrowUp: 1, ArrowRight: 1, PageDown: -60, PageUp: 60 };
+    if (phase !== 'active') return;
+    let next;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = latestMinute;
+    else if (Object.hasOwn(steps, event.key)) next = minute + steps[event.key];
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    setManualTime(next);
+  });
+
+  document.getElementById('hvsDaylightStart').addEventListener('click', start);
+  document.getElementById('hvsDaylightLater').addEventListener('click', hideOffer);
+  document.getElementById('hvsDaylightOfferClose').addEventListener('click', hideOffer);
+  offer.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    hideOffer();
+  });
+  close.addEventListener('click', stop);
+  monthButton.addEventListener('click', openMonthPicker);
+  monthClose.addEventListener('click', () => closeMonthPicker(true));
+  monthPicker.addEventListener('click', event => {
+    if (event.target === monthPicker) closeMonthPicker(true);
+  });
+  for (const [month, button] of monthOptions) button.addEventListener('click', () => chooseMonth(month));
+  for (const button of cameraButtons) button.addEventListener('click', () => chooseCamera(button.dataset.camera));
+
+  showcase.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (monthPicker.hidden) stop();
+      else closeMonthPicker(true);
+    }
+    if (event.key !== 'Tab') return;
+    const focusScope = monthPicker.hidden ? showcase : monthPicker;
+    const focusable = [...focusScope.querySelectorAll('button:not(:disabled), [role="slider"]')]
+      .filter(control => !control.closest('[hidden]'));
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0], last = focusable.at(-1);
+    if (event.target === showcase || (event.shiftKey && event.target === first)
+        || (!event.shiftKey && event.target === last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+
+  // This hook runs after the shared SDK receiver has decoded the response.
+  window.homeViewReceiveBedroomDaylight = data => {
+    if (data.message === feature) invite();
+    switch (data[feature]) {
+      case 'ready':
+        if (phase !== 'starting') break;
+        activeCamera = data.camera === '02' ? '02' : '01';
+        renderCameras();
+        renderTime(readTime(data.day_time) ?? initialMinute);
+        activeMonth = monthOptions.has(data.month) ? data.month : null;
+        renderMonth();
+        setPhase('active');
+        break;
+      case 'time': {
+        if (phase !== 'active' || pointerId !== null || queuedMinute !== null) break;
+        if (manualRequested && data.mode === 'auto') break;
+        const applied = readTime(data.day_time);
+        if (applied === null) break;
+        if (data.mode === 'manual' && manualRequested && performance.now() < manualEchoUntil
+            && Math.abs(applied - lastSentMinute) > 1) break;
+        renderTime(applied);
+        break;
+      }
+      case 'camera-changed':
+        if (phase !== 'active' || !['01', '02'].includes(data.camera)) break;
+        activeCamera = data.camera;
+        if (pendingCamera === data.camera) {
+          clearTimeout(cameraTimer);
+          pendingCamera = null;
+        }
+        status.textContent = '';
+        renderCameras();
+        break;
+      case 'month-changed':
+        if (phase !== 'active' || !monthOptions.has(data.month)) break;
+        activeMonth = data.month;
+        if (status.textContent === monthConfirmationTimeout) status.textContent = '';
+        if (pendingMonth === data.month) {
+          clearTimeout(monthTimer);
+          pendingMonth = null;
+        }
+        renderMonth();
+        break;
+      case 'ended':
+        if (phase !== 'idle') reset(true);
+        break;
+      case 'error':
+        if (data.code === 'month-unavailable' && phase === 'active') {
+          if (monthOptions.has(data.month)) activeMonth = data.month;
+          monthUnavailable('This month is unavailable.');
+        } else if (data.code === 'camera-unavailable' && phase === 'active') {
+          cameraUnavailable('This camera is unavailable.');
+        } else if (data.code === 'start-failed' && (phase === 'starting' || phase === 'restoring')) {
+          const showFailure = phase === 'starting';
+          reset(true);
+          if (showFailure) {
+            invite();
+            offerStatus.textContent = 'The preview could not start. You can try again.';
+            offerStatus.hidden = false;
+          }
+        } else if (data.code === 'restore-failed' && phase !== 'idle') {
+          setPhase('restoring');
+          allowExitRetry('Unreal could not restore the room. Try exiting again.');
+        }
+        break;
+    }
+  };
+  window.homeViewDaylightOnGameReady = showOfferWhenReady;
+  window.homeViewResetBedroomDaylight = () => reset();
+})();
+</script>
+
 <!-- Stream audio starts muted on devices requiring a user gesture.
      The only visible control is the supplied sound off.png / sound.png image. -->
 <button id="hvsGameSoundButton" type="button" aria-label="Turn on game sound" aria-pressed="false" title="Turn on game sound">
@@ -7693,7 +8552,7 @@ function openTeleportMenu() {
     }, TELEPORT_MENU_OPEN_ANIMATION_DELAY);
 }
 
-function closeTeleportMenu() {
+function closeTeleportMenu({ immediate = false } = {}) {
     requestMapLocationTracking(false); // hide marker; Unreal continues sending.
     closeUpstairsLayoutDialog();
     document.getElementById('teleportOuterBox').classList.remove('hvs-layout-intro');
@@ -7707,9 +8566,7 @@ function closeTeleportMenu() {
     teleportMapTitle.classList.add('is-fading');
     hideJumpTargets(currentTeleportFloor);
 
-    const panelExitDelay = 80;
-
-    setTimeout(() => {
+    const finishClose = () => {
         if (transitionId !== teleportFloorTransitionId) return;
 
         body.classList.remove('teleport-mode');
@@ -7717,8 +8574,16 @@ function closeTeleportMenu() {
         teleportFloorButtons.forEach((button) => {
             button.disabled = false;
         });
-    }, panelExitDelay);
+    };
+    if (immediate) finishClose();
+    else setTimeout(finishClose, 80);
 }
+
+window.homeViewCloseTeleportForDaylight = () => {
+    if (!body.classList.contains('teleport-mode')) return;
+    window.homeViewCloseBasementMenus?.();
+    closeTeleportMenu({ immediate: true });
+};
 
 function engageSlider() {
     sliderContainer.classList.add('engaged');
@@ -9555,6 +10420,7 @@ window.homeViewCanOpenUi=()=>!window.homeViewSessionIntentional &&
   !document.body.classList.contains('hvs-session-ended') &&
   !document.body.classList.contains('hvs-session-ending');
 function hvsCloseSessionWindows(){
+  window.homeViewResetBedroomDaylight?.();
   document.body.classList.add('hvs-session-ending');
   window.homeViewPendingPropertyOffer=false;
   window.homeViewHideLotLoading?.();
@@ -10583,6 +11449,7 @@ function receiveUnrealResponse(response) {
   try { if (typeof response === 'string') data = JSON.parse(response); } catch (_) {}
   // Some older Unreal builds return nested serialized strings.
   try { if (typeof data === 'string') data = JSON.parse(data); } catch (_) {}
+  if (data && typeof data === 'object') window.homeViewReceiveBedroomDaylight?.(data);
   window.homeViewReceiveLotStatus?.(data);
   window.homeViewDiagnostics?.note(data);
   // Accept both old and newer packaged builds' Game/game key casing. A
@@ -10912,6 +11779,7 @@ function hvsCompleteGameReveal() {
   setTimeout(()=>window.homeViewShowGameReady?.(),270);
   ui.classList.add('is-ready');
   window.homeViewLevelReady=true;
+  window.homeViewDaylightOnGameReady?.();
   // Mobile settings were settled while loading; revealing sends no new resize/bitrate command.
   // Diagnostic failure must never leave the black curtain over a ready stream.
   try{window.homeViewDiagnostics?.markRevealed();}
@@ -13648,6 +14516,7 @@ window.addEventListener('keyup',event=>{
     'An optional kitchen can be added, changed or removed at any time.',
     'Basement kitchen options');
   const closeBasementMenus=()=>{layoutModal.dismiss();kitchenModal.dismiss();};
+  window.homeViewCloseBasementMenus = closeBasementMenus;
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&(layoutModal.overlay.classList.contains('is-open')||kitchenModal.overlay.classList.contains('is-open'))){
       e.preventDefault();e.stopPropagation();closeBasementMenus();
