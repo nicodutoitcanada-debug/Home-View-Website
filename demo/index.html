@@ -11175,7 +11175,8 @@ function hvsSendUnrealTransport(payload) {
       return result!==false;
     }catch(e){console.warn('[DAYLIGHT] Object sender error',e);return false;}
   }
-  const message = JSON.stringify(payload);
+  // Arcware serializes UIInteraction itself. Send the startup descriptor as an object.
+  const message = payload?.load === 'homeViewDemo' ? payload : JSON.stringify(payload);
   // Arcware SDK UIInteraction is the channel consumed by Unreal's frontend message handler.
   const methods = [
     [application, application.emitUIInteraction],
