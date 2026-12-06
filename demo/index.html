@@ -5331,7 +5331,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
     gap: 4px;
     white-space: nowrap;
   }
-  .hvsDaylightCelestialIcon {
+  #hvsDaylightCelestialIcon {
     display: block;
     width: clamp(40px, 8vh, 70px);
     width: clamp(40px, 8dvh, 70px);
@@ -5339,7 +5339,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
     overflow: visible;
     pointer-events: none;
   }
-  .hvsDaylightCelestialIcon > g {
+  #hvsDaylightCelestialIcon > g {
     transform-box: view-box;
     transform-origin: center;
     transition: opacity 160ms linear, transform 160ms linear;
@@ -5370,43 +5370,115 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
     transform: rotate(var(--ray-angle, -16deg)) scale(var(--ray-scale, 1));
   }
   @media (prefers-reduced-motion: reduce) {
-    .hvsDaylightCelestialIcon g { transition: none; }
+    #hvsDaylightCelestialIcon g { transition: none; }
   }
-  .hvsDaylightCrescent { filter: drop-shadow(0 0 3px #79b8ff8c); }
-  .hvsDaylightSunDisc {
-    filter: drop-shadow(0 0 3px #ffd665b0);
+
+  /* Actual curved annular buttons, concentric with the time slider. */
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightCameras button,
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightClose {
+    position:absolute; z-index:3; display:block; box-sizing:border-box;
+    margin:0; padding:0; border:0; border-radius:0; min-height:0;
+    right:auto; bottom:auto; transform:none;
+    background:linear-gradient(150deg,rgba(55,56,58,.85),rgba(18,19,21,.72));
+    box-shadow:none; backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
+    color:#fff; overflow:visible; touch-action:manipulation;
   }
-  .hvsDaylightSunRays { filter: drop-shadow(0 0 1.7px #ffe9a592); }
-  .hvsDaylightStars { filter: drop-shadow(0 0 2px #e5f1ffae); }
-  #hvsDaylightTouchReadout {
-    display: none;
-    position: absolute;
-    top: max(10px, calc(env(safe-area-inset-top) + 6px));
-    left: max(12px, calc(env(safe-area-inset-left) + 6px));
-    pointer-events: none;
-    align-items: center;
-    gap: 4px;
-    color: #fffdf6;
-    white-space: nowrap;
-    text-shadow: 0 1px 5px #000, 0 0 12px #0008;
-    font-size: clamp(16px, 3.4vh, 24px);
-    font-variant-numeric: tabular-nums;
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightCameras button[aria-pressed="true"] {
+    background:linear-gradient(155deg,#df7c5a,#ba4e36);
   }
-  #hvsDaylightTouchReadout .hvsDaylightCelestialIcon {
-    width: clamp(34px, 8vh, 53px);
-    width: clamp(34px, 8dvh, 53px);
+  #hvsDaylightShowcase[data-phase="active"] :is(#hvsDaylightCameras button,#hvsDaylightClose):hover {
+    filter:brightness(1.12);
   }
-  @media (any-pointer: coarse), (pointer: coarse) {
-    #hvsDaylightShowcase[data-phase="active"] #hvsDaylightTouchReadout {
-      display: inline-flex;
-    }
+  #hvsDaylightShowcase .hvsDaylightArcArtwork {display:none;}
+  #hvsDaylightShowcase[data-phase="active"] .hvsDaylightArcArtwork {
+    display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
   }
+  #hvsDaylightShowcase[data-phase="active"] .hvsDaylightArcOutline {fill:none;stroke:#ffffff64;stroke-width:1.4;}
+  #hvsDaylightShowcase[data-phase="active"] button.is-pending .hvsDaylightArcOutline {stroke-dasharray:4 3;}
+  #hvsDaylightShowcase[data-phase="active"] button:focus-visible .hvsDaylightArcOutline {stroke:#fff0ca;stroke-width:3;}
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightClose .hvsDaylightExitLabel {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightCameras [data-camera="01"] {
+    left:-16.6794%;top:39.4619%;width:26.3101%;height:45.3453%;
+    clip-path:polygon(2.262% 88.286%,2.493% 86.190%,2.755% 84.096%,3.050% 82.003%,3.377% 79.912%,3.737% 77.822%,4.129% 75.735%,4.553% 73.650%,5.009% 71.567%,5.498% 69.487%,6.018% 67.409%,6.571% 65.335%,7.156% 63.264%,7.773% 61.196%,8.421% 59.131%,9.102% 57.070%,9.814% 55.013%,10.559% 52.960%,11.334% 50.911%,12.142% 48.866%,12.981% 46.826%,13.852% 44.790%,14.754% 42.759%,15.687% 40.734%,16.652% 38.713%,17.648% 36.698%,18.675% 34.688%,19.733% 32.684%,20.822% 30.686%,21.941% 28.694%,23.092% 26.708%,24.273% 24.729%,25.485% 22.756%,26.727% 20.790%,27.999% 18.830%,29.302% 16.878%,30.635% 14.933%,31.998% 12.995%,33.391% 11.065%,34.813% 9.142%,36.265% 7.227%,38.186% 5.216%,40.344% 3.622%,42.738% 2.446%,45.369% 1.686%,48.237% 1.345%,51.341% 1.420%,54.682% 1.913%,58.259% 2.824%,87.824% 11.778%,91.177% 12.966%,93.845% 14.293%,95.828% 15.757%,97.125% 17.360%,97.738% 19.101%,97.665% 20.980%,96.907% 22.998%,95.463% 25.154%,95.463% 25.154%,94.343% 26.666%,93.245% 28.185%,92.169% 29.709%,91.115% 31.238%,90.084% 32.773%,89.076% 34.314%,88.090% 35.859%,87.128% 37.410%,86.188% 38.965%,85.270% 40.526%,84.376% 42.091%,83.505% 43.660%,82.657% 45.235%,81.832% 46.813%,81.031% 48.396%,80.253% 49.982%,79.498% 51.573%,78.766% 53.168%,78.058% 54.766%,77.374% 56.368%,76.713% 57.974%,76.075% 59.582%,75.462% 61.195%,74.872% 62.810%,74.306% 64.428%,73.763% 66.049%,73.245% 67.673%,72.750% 69.299%,72.279% 70.928%,71.833% 72.560%,71.410% 74.193%,71.011% 75.829%,70.637% 77.467%,70.286% 79.106%,69.960% 80.748%,69.658% 82.391%,69.380% 84.035%,69.126% 85.681%,68.896% 87.328%,68.690% 88.977%,68.262% 91.283%,67.338% 93.276%,65.918% 94.955%,64.002% 96.322%,61.590% 97.375%,58.683% 98.115%,55.280% 98.542%,51.380% 98.655%,18.204% 98.311%,14.326% 98.117%,10.987% 97.620%,8.186% 96.821%,5.924% 95.719%,4.201% 94.314%,3.016% 92.608%,2.370% 90.598%,2.262% 88.286%);
+  }
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightCameras [data-camera="02"] {
+    left:-0.9762%;top:-0.2628%;width:39.4548%;height:41.0389%;
+    clip-path:polygon(3.771% 70.336%,5.080% 68.406%,6.406% 66.488%,7.751% 64.582%,9.113% 62.688%,10.492% 60.807%,11.890% 58.938%,13.304% 57.082%,14.736% 55.239%,16.185% 53.409%,17.651% 51.592%,19.134% 49.789%,20.634% 47.999%,22.150% 46.222%,23.683% 44.460%,25.232% 42.711%,26.797% 40.976%,28.379% 39.256%,29.976% 37.550%,31.590% 35.859%,33.219% 34.182%,34.864% 32.520%,36.524% 30.873%,38.199% 29.241%,39.890% 27.624%,41.595% 26.023%,43.316% 24.437%,45.051% 22.867%,46.800% 21.313%,48.565% 19.774%,50.343% 18.252%,52.136% 16.745%,53.942% 15.255%,55.762% 13.782%,57.596% 12.325%,59.444% 10.884%,61.305% 9.460%,63.179% 8.054%,65.066% 6.664%,66.966% 5.291%,68.879% 3.936%,71.117% 2.642%,73.257% 1.825%,75.300% 1.486%,77.245% 1.623%,79.092% 2.238%,80.843% 3.330%,82.495% 4.898%,84.050% 6.944%,96.102% 25.221%,97.371% 27.459%,98.168% 29.604%,98.491% 31.657%,98.341% 33.616%,97.718% 35.484%,96.622% 37.258%,95.053% 38.940%,93.010% 40.528%,93.010% 40.528%,91.514% 41.608%,90.028% 42.700%,88.552% 43.805%,87.085% 44.923%,85.629% 46.054%,84.183% 47.196%,82.746% 48.352%,81.320% 49.519%,79.905% 50.699%,78.500% 51.891%,77.106% 53.095%,75.722% 54.311%,74.349% 55.539%,72.988% 56.778%,71.637% 58.030%,70.297% 59.292%,68.969% 60.567%,67.652% 61.852%,66.347% 63.149%,65.053% 64.457%,63.770% 65.777%,62.500% 67.107%,61.241% 68.448%,59.994% 69.800%,58.760% 71.162%,57.537% 72.536%,56.327% 73.919%,55.129% 75.313%,53.943% 76.717%,52.770% 78.132%,51.609% 79.556%,50.462% 80.990%,49.327% 82.435%,48.204% 83.888%,47.095% 85.352%,45.999% 86.825%,44.916% 88.307%,43.846% 89.799%,42.789% 91.300%,41.746% 92.809%,40.205% 94.875%,38.553% 96.479%,36.791% 97.620%,34.918% 98.298%,32.934% 98.514%,30.840% 98.268%,28.635% 97.558%,26.320% 96.387%,7.353% 85.163%,5.223% 83.704%,3.573% 82.132%,2.404% 80.448%,1.716% 78.650%,1.509% 76.741%,1.782% 74.718%,2.536% 72.583%,3.771% 70.336%);
+  }
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightClose {
+    left:36.6371%;top:-18.0313%;width:44.2683%;height:28.0386%;
+    clip-path:polygon(6.975% 39.442%,8.858% 37.939%,10.750% 36.464%,12.650% 35.017%,14.558% 33.598%,16.475% 32.208%,18.399% 30.846%,20.330% 29.513%,22.270% 28.209%,24.216% 26.934%,26.170% 25.687%,28.130% 24.470%,30.098% 23.282%,32.072% 22.123%,34.053% 20.994%,36.040% 19.894%,38.033% 18.823%,40.032% 17.782%,42.037% 16.771%,44.048% 15.790%,46.064% 14.839%,48.085% 13.918%,50.112% 13.027%,52.144% 12.166%,54.180% 11.335%,56.221% 10.534%,58.266% 9.764%,60.316% 9.024%,62.370% 8.315%,64.428% 7.636%,66.490% 6.988%,68.555% 6.371%,70.623% 5.784%,72.695% 5.228%,74.770% 4.703%,76.848% 4.209%,78.929% 3.746%,81.012% 3.313%,83.097% 2.912%,85.185% 2.541%,87.274% 2.202%,89.587% 2.175%,91.608% 2.682%,93.339% 3.724%,94.778% 5.300%,95.926% 7.411%,96.783% 10.056%,97.349% 13.236%,97.623% 16.950%,98.655% 48.802%,98.623% 52.554%,98.267% 55.848%,97.588% 58.683%,96.585% 61.059%,95.259% 62.976%,93.610% 64.435%,91.638% 65.436%,89.342% 65.977%,89.342% 65.977%,87.699% 66.268%,86.058% 66.581%,84.419% 66.918%,82.781% 67.278%,81.145% 67.661%,79.512% 68.067%,77.880% 68.497%,76.252% 68.949%,74.625% 69.424%,73.001% 69.922%,71.380% 70.444%,69.762% 70.988%,68.147% 71.555%,66.535% 72.144%,64.926% 72.757%,63.321% 73.392%,61.719% 74.050%,60.121% 74.730%,58.526% 75.434%,56.936% 76.159%,55.349% 76.907%,53.766% 77.677%,52.188% 78.470%,50.614% 79.285%,49.044% 80.122%,47.479% 80.982%,45.919% 81.863%,44.364% 82.767%,42.813% 83.692%,41.268% 84.639%,39.727% 85.609%,38.192% 86.599%,36.663% 87.612%,35.139% 88.646%,33.620% 89.702%,32.108% 90.779%,30.601% 91.877%,29.100% 92.996%,27.606% 94.137%,26.117% 95.299%,23.993% 96.807%,21.992% 97.649%,20.116% 97.825%,18.363% 97.335%,16.735% 96.179%,15.230% 94.357%,13.849% 91.869%,12.592% 88.715%,3.031% 60.819%,2.047% 57.434%,1.485% 54.252%,1.345% 51.274%,1.627% 48.500%,2.331% 45.930%,3.457% 43.564%,5.005% 41.401%,6.975% 39.442%);
+  }
+  #hvsDaylightTopClock, #hvsDaylightSunPath {
+    display:none; position:absolute; top:max(12px, env(safe-area-inset-top));
+    color:#fff9ee; pointer-events:none; box-sizing:border-box;
+    background:var(--daylight-glass); border:1px solid var(--daylight-edge);
+    border-radius:13px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 4px 16px #0002;
+  }
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightTopClock {display:flex;}
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightSunPath {display:block;}
+  #hvsDaylightTopClock {
+    left:max(12px, env(safe-area-inset-left)); align-items:center; gap:8px;
+    padding:5px 12px 5px 6px; font-size:clamp(13px,2.4dvh,20px);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  #hvsDaylightTopClock svg {width:clamp(32px,5.5dvh,48px);height:auto;}
+  #hvsDaylightTopClock svg > g {transform-box:view-box;transform-origin:center;transition:opacity 160ms linear,transform 160ms linear;}
+  #hvsDaylightSunPath {
+    right:max(12px, env(safe-area-inset-right)); width:clamp(126px,22vw,220px);
+    padding:8px 9px 4px;
+  }
+  #hvsDaylightSunPath .sun-path-label {font:700 10px/1.2 Arial,sans-serif;letter-spacing:.11em;opacity:.8;}
+  #hvsDaylightSunPath svg {display:block;width:100%;height:auto;overflow:visible;}
+  #hvsDaylightSunMarker {fill:#ffcd72;stroke:#fff5df;stroke-width:1.5;}
+  #hvsDaylightShowcase.is-night #hvsDaylightSunMarker {fill:#8dcdff;}
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightStatus {top:calc(max(12px, env(safe-area-inset-top)) + clamp(100px, 12vw, 135px));}
+  @media(max-height:430px) and (orientation:landscape) {
+    #hvsDaylightSunPath {width:136px;padding:5px 7px 2px;}
+  }
+
   #hvsDaylightTime {
     font-size: clamp(15px, 3vh, 25px);
     font-size: clamp(15px, 3dvh, 25px);
     font-variant-numeric: tabular-nums;
     text-shadow: 0 1px 4px #000a;
   }
+
+  /* Home View glass finish: neutral glass with a restrained, time-driven tint. */
+  #hvsDaylightShowcase {
+    --daylight-glow-rgb: 255, 198, 103;
+    --daylight-accent: rgb(var(--daylight-glow-rgb));
+    --daylight-edge: rgba(255,255,255,.22);
+    --hvs-daylight-panel: radial-gradient(ellipse at 15% 10%, rgba(var(--daylight-glow-rgb),.17), transparent 76%), linear-gradient(155deg,rgba(230,235,238,.13),rgba(29,36,39,.34) 46%,rgba(16,22,27,.53));
+    --hvs-daylight-button: radial-gradient(ellipse at 15% 10%,rgba(var(--daylight-glow-rgb),.12),transparent 80%),linear-gradient(155deg,rgba(255,255,255,.14),rgba(24,30,34,.40));
+    --hvs-daylight-selected: radial-gradient(ellipse at 15% 10%,rgba(var(--daylight-glow-rgb),.20),transparent 80%),linear-gradient(160deg,rgba(255,78,18,.72),rgba(165,43,12,.78));
+  }
+  #hvsDaylightShowcase.is-night { --daylight-accent:rgb(var(--daylight-glow-rgb)); --daylight-edge:rgba(255,255,255,.22); }
+  #hvsDaylightShowcase :is(.hvsDaylightDialGlass,#hvsDaylightTopClock,#hvsDaylightSunPath,#hvsDaylightStatus,#hvsDaylightMonthDialog) {
+    background:var(--hvs-daylight-panel);
+    border:1px solid var(--daylight-edge);
+    backdrop-filter:blur(15.4px) saturate(112%);
+    -webkit-backdrop-filter:blur(15.4px) saturate(112%);
+    box-shadow:0 8px 27px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  #hvsDaylightShowcase #hvsDaylightStatus {
+    padding:12px 18px; border-radius:16px;
+    background:radial-gradient(ellipse at 15% 10%,rgba(var(--daylight-glow-rgb),.13),transparent 80%),linear-gradient(155deg,rgba(91,103,105,.38),rgba(28,35,38,.62) 50%,rgba(15,22,26,.68));
+    text-shadow:0 1px 3px #0008;
+  }
+  #hvsDaylightShowcase .layoutChoiceButton {background:var(--hvs-daylight-button);backdrop-filter:blur(12px) saturate(112%);-webkit-backdrop-filter:blur(12px) saturate(112%);}
+  #hvsDaylightShowcase .layoutChoiceButton:is(.is-selected,[aria-pressed="true"]) {background:var(--hvs-daylight-selected);}
+  #hvsDaylightShowcase[data-phase="active"] :is(#hvsDaylightCameras button,#hvsDaylightClose) {
+    background:var(--hvs-daylight-button);
+    backdrop-filter:blur(15.4px) saturate(112%);-webkit-backdrop-filter:blur(15.4px) saturate(112%);
+  }
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightCameras button[aria-pressed="true"] {background:var(--hvs-daylight-selected);}
+  #hvsDaylightShowcase[data-phase="active"] .hvsDaylightArcOutline {stroke:rgba(255,255,255,.25);stroke-width:1.4;}
+  #hvsDaylightShowcase[data-phase="active"] #hvsDaylightCameras button[aria-pressed="true"] .hvsDaylightArcOutline {stroke:rgba(255,86,33,.85);}
+  #hvsDaylightShowcase[data-phase="active"] :is(#hvsDaylightCameras button,#hvsDaylightClose):focus-visible .hvsDaylightArcOutline {stroke:#fff0ca;stroke-width:3;}
+  #hvsDaylightShowcase #hvsDaylightSunMarker {fill:var(--daylight-accent);}
+  #hvsDaylightShowcase.is-night #hvsDaylightSunMarker {fill:var(--daylight-accent);}
 </style>
 </head><body>
 <div id="video-container" tabindex="0"></div>
@@ -5429,14 +5501,28 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
 <section id="hvsDaylightShowcase" hidden role="dialog" aria-modal="true" aria-label="Bedroom daylight preview" data-phase="idle">
   <div id="hvsDaylightControls">
     <button type="button" id="hvsDaylightEmergencyEnd" class="layoutChoiceButton" hidden>END SESSION WITHOUT SAVING</button>
+    <div id="hvsDaylightTopClock" aria-hidden="true"><span id="hvsDaylightTopTime">3:30 PM</span></div>
+    <div id="hvsDaylightSunPath" role="img" aria-label="Illustrative sun position over the day">
+      <div class="sun-path-label">SUN PATH</div>
+      <svg viewBox="0 0 200 94" aria-hidden="true">
+        <path d="M8 53H192" stroke="#fff5df" stroke-opacity=".45" stroke-width="1"/>
+        <path id="hvsDaylightSunNightCurve" fill="none" stroke="#b8cce3" stroke-opacity=".5" stroke-dasharray="3 4" stroke-width="1.5"/>
+        <path id="hvsDaylightSunDayCurve" fill="none" stroke="#ffcb78" stroke-width="1.8" stroke-linecap="round"/>
+        <line id="hvsDaylightSunGuide" x1="8" y1="53" x2="8" y2="53" stroke="#fff5df" stroke-opacity=".42" stroke-dasharray="2 3"/>
+        <circle id="hvsDaylightSunMarker" cx="8" cy="53" r="5"/>
+        <g fill="#fff5df" opacity=".8" font-family="Arial,sans-serif" font-size="9" text-anchor="middle">
+          <text x="54" y="91">6 AM</text><text x="100" y="91">NOON</text><text x="154" y="91">7 PM</text>
+        </g>
+      </svg>
+    </div>
     <button type="button" id="hvsDaylightMonthButton" class="layoutChoiceButton"
             aria-controls="hvsDaylightMonthPicker" aria-haspopup="dialog" aria-expanded="false" hidden>SELECT MONTH</button>
     <div id="hvsDaylightDialArea">
       <div id="hvsDaylightCameras" role="group" aria-label="Bedroom camera views" hidden>
-        <button type="button" class="layoutChoiceButton" data-camera="01" aria-label="Camera view 1" aria-pressed="false">VIEW 1</button>
-        <button type="button" class="layoutChoiceButton" data-camera="02" aria-label="Camera view 2" aria-pressed="false">VIEW 2</button>
+        <button type="button" class="layoutChoiceButton" data-camera="01" aria-label="Camera view 1" aria-pressed="false"><svg class="hvsDaylightArcArtwork" viewBox="-42.032 97.076 66.301 111.549" aria-hidden="true" focusable="false"><defs><path id="hvsArcLabel-01" d="M-13.965 207.021 A228 228 0 0 1 10.851 107.490"/></defs><path class="hvsDaylightArcOutline" d="M-40.532 195.559 A255 255 0 0 1 -17.988 105.138 Q-13.207 95.232 -3.406 100.226 L16.197 110.214 Q25.998 115.208 21.261 125.135 A211 211 0 0 0 3.511 196.329 Q3.032 207.318 -7.966 207.126 L-29.963 206.742 Q-40.961 206.550 -40.532 195.559 Z"/><g transform="translate(-17.872 188.104) rotate(-84.361)"><g transform="translate(-9.5 -8)" fill="white"><rect x="0" y="3" width="13" height="10" rx="1.7"/><path d="M14 6L19 3V13L14 10Z"/></g></g><text text-anchor="middle" font-family="HomeView Myriad, Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing=".5" fill="white"><textPath href="#hvsArcLabel-01" startOffset="60%">VIEW 01</textPath></text></svg></button>
+        <button type="button" class="layoutChoiceButton" data-camera="02" aria-label="Camera view 2" aria-pressed="false"><svg class="hvsDaylightArcArtwork" viewBox="-2.460 -0.646 99.426 100.956" aria-hidden="true" focusable="false"><defs><path id="hvsArcLabel-02" d="M18.566 93.571 A228 228 0 0 1 89.822 19.783"/></defs><path class="hvsDaylightArcOutline" d="M1.289 70.362 A255 255 0 0 1 66.024 3.327 Q75.117 -2.861 81.108 6.364 L93.090 24.815 Q99.081 34.041 90.016 40.269 A211 211 0 0 0 39.046 93.050 Q33.138 102.327 23.709 96.662 L4.851 85.331 Q-4.578 79.665 1.289 70.362 Z"/><g transform="translate(24.640 75.236) rotate(-54.361)"><g transform="translate(-9.5 -8)" fill="white"><rect x="0" y="3" width="13" height="10" rx="1.7"/><path d="M14 6L19 3V13L14 10Z"/></g></g><text text-anchor="middle" font-family="HomeView Myriad, Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing=".5" fill="white"><textPath href="#hvsArcLabel-02" startOffset="60%">VIEW 02</textPath></text></svg></button>
       </div>
-      <button type="button" id="hvsDaylightClose" class="layoutChoiceButton">Exit daylight</button>
+      <button type="button" id="hvsDaylightClose" class="layoutChoiceButton"><span class="hvsDaylightExitLabel">Exit daylight</span><svg class="hvsDaylightArcArtwork" viewBox="92.325 -44.357 111.556 68.975" aria-hidden="true" focusable="false"><defs><path id="hvsArcLabel-exit" d="M103.463 11.587 A228 228 0 0 1 202.067 -16.688"/></defs><path class="hvsDaylightArcOutline" d="M100.106 -17.152 A255 255 0 0 1 189.685 -42.838 Q200.654 -43.651 201.230 -32.666 L202.381 -10.696 Q202.957 0.289 191.992 1.151 A211 211 0 0 0 121.461 21.375 Q111.705 26.455 106.372 16.834 L95.706 -2.407 Q90.374 -12.028 100.106 -17.152 Z"/><g transform="translate(176.103 -18.897) rotate(-9.361)"><g transform="translate(-9 -8)" stroke="white" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 1H0V15H6M5 8H17M12 3L17 8L12 13"/></g></g><text text-anchor="middle" font-family="HomeView Myriad, Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing=".5" fill="white"><textPath href="#hvsArcLabel-exit" startOffset="41%">EXIT</textPath></text></svg></button>
       <div id="hvsDaylightSlider" hidden tabindex="0" role="slider" aria-label="Time of day"
            aria-valuemin="0" aria-valuemax="1439" aria-valuenow="930" aria-valuetext="3:30 PM">
         <div class="hvsDaylightDialGlass" aria-hidden="true"></div>
@@ -5448,7 +5534,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
           <path class="hvsDaylightHit" d="M44 211 A170 170 0 0 1 214 41"/>
         </svg>
         <div class="hvsDaylightReadout" aria-hidden="true">
-          <svg id="hvsDaylightCelestialIcon" class="hvsDaylightCelestialIcon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <svg id="hvsDaylightCelestialIcon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
             <!-- Transparent canvas. The crescent opening is part of the path. -->
             <g class="hvsDaylightCrescent" fill="#1464bd">
               <path d="M49 30 A24 24 0 1 0 66 51 A19 19 0 1 1 49 30 Z"/>
@@ -5472,9 +5558,6 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
         </div>
       </div>
     </div>
-  </div>
-  <div id="hvsDaylightTouchReadout" aria-hidden="true">
-    <span id="hvsDaylightTouchTime">3:30 PM</span>
   </div>
   <p id="hvsDaylightStatus" role="status"></p>
   <div id="hvsDaylightMonthPicker" hidden>
@@ -5542,11 +5625,39 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
   const dial = slider.querySelector('.hvsDaylightDial');
   const dragTrack = slider.querySelector('.hvsDaylightHit');
   const clock = document.getElementById('hvsDaylightTime');
-  const touchReadout = document.getElementById('hvsDaylightTouchReadout');
-  const touchClock = document.getElementById('hvsDaylightTouchTime');
-  const touchIcon = document.getElementById('hvsDaylightCelestialIcon').cloneNode(true);
-  touchIcon.removeAttribute('id');
-  touchReadout.prepend(touchIcon);
+  const celestialIcon = document.getElementById('hvsDaylightCelestialIcon');
+  const topClock = document.getElementById('hvsDaylightTopClock');
+  const topTime = document.getElementById('hvsDaylightTopTime');
+  const topCelestialIcon = celestialIcon.cloneNode(true);
+  topCelestialIcon.removeAttribute('id');
+  topClock.prepend(topCelestialIcon);
+  const sunGraph = document.getElementById('hvsDaylightSunPath');
+  const sunMarker = document.getElementById('hvsDaylightSunMarker');
+  const sunGuide = document.getElementById('hvsDaylightSunGuide');
+  // Schematic time-based path, not Unreal's actual geographic sun coordinates.
+  function sunPoint(m) {
+    const x = 8 + 184 * m / 1440;
+    let y;
+    if (m >= 360 && m <= 1140) y = 53 - 40 * Math.sin(Math.PI * (m - 360) / 780);
+    else {
+      const nightMinute = m < 360 ? m + 1440 : m;
+      y = 53 + 23 * Math.sin(Math.PI * (nightMinute - 1140) / 660);
+    }
+    return [x,y];
+  }
+  function sunCurve(start,end) {
+    const points=[];
+    for(let i=0;i<=60;i++) points.push(sunPoint(start+(end-start)*i/60));
+    return points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
+  }
+  document.getElementById('hvsDaylightSunDayCurve').setAttribute('d',sunCurve(360,1140));
+  document.getElementById('hvsDaylightSunNightCurve').setAttribute('d',sunCurve(0,360)+' '+sunCurve(1140,1440));
+  function renderSunGraph(value,label) {
+    const [x,y]=sunPoint(value);
+    sunMarker.setAttribute('cx',x); sunMarker.setAttribute('cy',y);
+    sunGuide.setAttribute('x1',x); sunGuide.setAttribute('x2',x); sunGuide.setAttribute('y2',y);
+    sunGraph.setAttribute('aria-label','Illustrative sun position at '+label);
+  }
   const fill = document.getElementById('hvsDaylightFill');
   const knob = document.getElementById('hvsDaylightKnob');
   const latestMinute = 23 * 60 + 59;
@@ -5595,7 +5706,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
     const disc = easeCelestialEdge(day, .1, .74);
     const rays = easeCelestialEdge(day, .46, 1);
     const crescent = 1 - easeCelestialEdge(day, .08, .76);
-    const style = showcase.style;
+    const style = celestialIcon.style;
     style.setProperty('--crescent-opacity', 1 - easeCelestialEdge(day, .43, .78));
     style.setProperty('--crescent-scale', crescent);
     style.setProperty('--sun-scale', disc);
@@ -5614,8 +5725,14 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
     const progress = value / latestMinute;
     const angle = progress * Math.PI / 2;
     showcase.classList.toggle('is-night', hours < 6 || hours >= 19);
+    const daylightBlend = easeCelestialEdge(value, 270, 450) * (1 - easeCelestialEdge(value, 1050, 1230));
+    const coolGlow = [126, 193, 255], warmGlow = [255, 195, 117];
+    showcase.style.setProperty('--daylight-glow-rgb', coolGlow.map((v,i)=>Math.round(v+(warmGlow[i]-v)*daylightBlend)).join(', '));
     renderCelestialIcon(value);
-    clock.textContent = touchClock.textContent = label;
+    clock.textContent = label;
+    topTime.textContent = label;
+    topCelestialIcon.style.cssText = celestialIcon.style.cssText;
+    renderSunGraph(value,label);
     slider.setAttribute('aria-valuenow', String(value));
     slider.setAttribute('aria-valuetext', label);
     fill.setAttribute('stroke-dasharray', progress + ' 1');
@@ -5674,7 +5791,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
     emergencyEnd.hidden = next !== 'starting' && next !== 'restoring';
     close.disabled = next === 'restoring';
     showcase.tabIndex = -1;
-    close.textContent = next === 'starting' ? 'Cancel' : 'Exit daylight';
+    close.querySelector(".hvsDaylightExitLabel").textContent = next === 'starting' ? 'Cancel' : next === 'active' ? 'EXIT' : 'Exit daylight';
     status.textContent = message;
   }
 
@@ -5736,7 +5853,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
 
   function allowExitRetry(message) {
     close.disabled = false;
-    close.textContent = 'Retry exit';
+    close.querySelector(".hvsDaylightExitLabel").textContent = 'Retry exit';
     status.textContent = message;
     close.focus({ preventScroll: true });
   }
@@ -6024,6 +6141,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
         break;
     }
   };
+  renderTime(initialMinute);
   window.homeViewDaylightOnGameReady = showOfferWhenReady;
   window.homeViewResetBedroomDaylight = () => reset();
 })();
