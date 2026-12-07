@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-05-daylight-live-fixed">
+<meta name="hvs-release" content="2026-12-07-fridge-live">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-12-05-daylight-live-fixed';
+  window.homeViewRelease='2026-12-07-fridge-live';
 })();
 </script>
 
@@ -3043,7 +3043,7 @@ protected price storage, and user profile database.
    Shared Home View glass invitation for bonus rooms and daylight.
    Both cards leave the game interactive around the invitation.
    =============================================================== */
-:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer) {
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer) {
     position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;
     padding:20px;box-sizing:border-box;
     /* NON-MODAL: keep the live game fully visible and interactive around the card. */
@@ -3052,10 +3052,10 @@ protected price storage, and user profile database.
     opacity:0;visibility:hidden;pointer-events:none;
     transition:opacity .32s ease,visibility 0s linear .32s;
 }
-:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer).is-open {
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer).is-open {
     opacity:1;visibility:visible;pointer-events:none;transition-delay:0s;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) {
     pointer-events:auto;
     width:min(430px,100%);max-height:min(90dvh,650px);overflow:auto;
     border:1px solid rgba(255,255,255,.23);border-radius:24px;
@@ -3070,30 +3070,30 @@ protected price storage, and user profile database.
     color:white;transform:translateY(18px) scale(.94);
     transition:transform .55s cubic-bezier(.22,1,.36,1);
 }
-:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer).is-open :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) { transform:translateY(0) scale(1); }
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer).is-open :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) { transform:translateY(0) scale(1); }
 /* Match the existing upstairs selector's compact close icon. A dedicated
    balanced header keeps the title centered without overlapping the button. */
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .hvsLayoutOfferHeader {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .hvsLayoutOfferHeader {
     display:grid;grid-template-columns:28px minmax(0,1fr) 28px;
     align-items:center;column-gap:6px;margin:0 0 13px;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferTitle {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferTitle {
     grid-column:2;grid-row:1;min-width:0;
     font-weight:700;letter-spacing:.09em;font-size:21px;
     line-height:1.2;text-align:center;margin:0;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDescription {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDescription {
     font-size:14px;line-height:1.45;font-weight:300;color:rgba(255,255,255,.88);
     margin:0 0 19px;text-align:center;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferButtons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferButtons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 #hvsLayoutRoomDialog .hvsLayoutPreviewChoice {min-width:0;display:flex;flex-direction:column;gap:8px;}
 #hvsLayoutRoomDialog .hvsLayoutPreviewImage {
     display:block;width:100%;height:clamp(105px,20vh,190px);object-fit:contain;
     box-sizing:border-box;padding:3px;border:0;border-radius:12px;background:transparent;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutChoiceButton {width:100%;min-height:47px;height:auto;padding:10px 7px;font-size:12px;white-space:normal;overflow-wrap:break-word;}
-:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose) {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutChoiceButton {width:100%;min-height:47px;height:auto;padding:10px 7px;font-size:12px;white-space:normal;overflow-wrap:break-word;}
+:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose, #hvsFridgeOfferClose) {
     grid-column:3;grid-row:1;justify-self:end;display:grid;place-items:center;
     width:28px;height:28px;margin:0;padding:0;min-width:28px;min-height:28px;
     border:0;border-radius:50%;
@@ -3101,28 +3101,28 @@ protected price storage, and user profile database.
     font:600 20px/1 "HomeView Myriad",Arial,sans-serif;
     cursor:pointer;touch-action:manipulation;
 }
-:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose):focus-visible {outline:2px solid #fff;outline-offset:2px;}
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDismiss {
+:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose, #hvsFridgeOfferClose):focus-visible {outline:2px solid #fff;outline-offset:2px;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDismiss {
     display:block;margin:16px auto 0;border:0;background:transparent;cursor:pointer;
     padding:7px 15px;color:rgba(255,255,255,.7);font:600 12px "HomeView Myriad",Arial,sans-serif;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDismiss:hover {color:#fff;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDismiss:hover {color:#fff;}
 #hvsLayoutRoomDialog .layoutOfferFoot {
     margin:13px 0 0;text-align:center;color:rgba(255,255,255,.61);font-size:11px;font-weight:300;
 }
 /* The lounge offer is deliberately non-modal. Existing Home View controls,
    Pixel Streaming input and status UI remain available around the card. */
 @media(max-width:500px){
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) {padding:18px 15px;border-radius:19px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferTitle {font-size:17px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferDescription {font-size:12px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutOfferButtons {gap:8px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) {padding:18px 15px;border-radius:19px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferTitle {font-size:17px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDescription {font-size:12px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferButtons {gap:8px;}
     #hvsLayoutRoomDialog .hvsLayoutPreviewChoice {gap:5px;}
     #hvsLayoutRoomDialog .hvsLayoutPreviewImage {height:clamp(76px,22vh,130px);padding:2px;border-radius:8px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) .layoutChoiceButton {min-height:39px;padding:8px 5px;font-size:10px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutChoiceButton {min-height:39px;padding:8px 5px;font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce){
-    :is(#hvsLayoutRoomPrompt, #hvsDaylightOffer),:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog) {transition-duration:.01ms !important;}
+    :is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer),:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) {transition-duration:.01ms !important;}
 }
 </style>
 
@@ -4453,7 +4453,7 @@ html::-webkit-scrollbar-thumb:hover, html *::-webkit-scrollbar-thumb:hover {
 #hvsAfkOverlay .hvsSystemCard,#hvsSessionScreen .hvsSystemCard {
   --hvs-glass-radius:13px;--hvs-glass-sat:120%;
 }
-#hvsLayoutRoomDialog,#hvsDaylightOfferDialog,#hvsPropertyDialog {--hvs-glass-radius:12px;--hvs-glass-sat:120%;}
+#hvsLayoutRoomDialog,#hvsDaylightOfferDialog,#hvsFridgeOfferDialog,#hvsPropertyDialog {--hvs-glass-radius:12px;--hvs-glass-sat:120%;}
 
 /* The selectors below correspond to the SAME state changes that already
    slide/fade the real windows in. Animations naturally restart at re-open.
@@ -4472,6 +4472,7 @@ body.cost-open #homeViewUI.is-ready #calculatorMenuWrapper .hvsGlass,
 #hvsSessionScreen.is-visible .hvsSystemCard,
 #hvsLayoutRoomPrompt.is-open #hvsLayoutRoomDialog,
 #hvsDaylightOffer.is-open #hvsDaylightOfferDialog,
+#hvsFridgeOffer.is-open #hvsFridgeOfferDialog,
 #hvsPropertyPrompt.is-open #hvsPropertyDialog {
   animation: hvsGlassOpenBlur 2550ms cubic-bezier(.35,0,.18,1) both;
 }
@@ -4492,6 +4493,7 @@ body.cost-open #homeViewUI.is-ready #calculatorMenuWrapper .hvsGlass,
   #hvsSessionScreen.is-visible .hvsSystemCard,
   #hvsLayoutRoomPrompt.is-open #hvsLayoutRoomDialog,
   #hvsDaylightOffer.is-open #hvsDaylightOfferDialog,
+#hvsFridgeOffer.is-open #hvsFridgeOfferDialog,
   #hvsPropertyPrompt.is-open #hvsPropertyDialog {
     animation-duration: 120ms;
   }
@@ -9666,6 +9668,7 @@ function hvsRenderCost(){
         const row=document.createElement('div');row.className='hvsCostRow';row.dataset.costId=id;
         const displayedAmount=document.createElement('span');displayedAmount.className='hvsCostAmount';displayedAmount.textContent=hvsMoney(amount);
         const label=document.createElement('span');label.className='hvsCostDescription';label.textContent=id==='Flooring Finish Cost'?'Laminate Flooring Upgrade':id==='Kitchen Island Counter Finish Cost'?'Island Counter Finish':id==='Kitchen Glass Fronts Adjustment'?'Glass Fronts Adjustment':id==='Kitchen Door Style Adjustment'?'Cupboard Door Style Adjustment':id==='Layout Cost'?'Bonus Bedroom Upgrade':(id==='Base Cost'?'Base Cost':(/^Kitchen Finish (\d{2}) Cost$/.test(id)?`Kitchen Finish ${id.match(/^Kitchen Finish (\d{2}) Cost$/)[1]} Upgrade`:id.replace(/ Cost$/,'')));
+        if(id==='Fridge Cost')label.textContent=window.homeViewFridgeLabel?.(hvsCurrentProfile().settings.FridgeChoice)??'Fridge';
         row.append(displayedAmount,label);
         if(hvsLastChangedKey===id){row.classList.add('is-changed');}
         fragment.append(row);
@@ -9685,6 +9688,10 @@ function hvsRenderCost(){
     hvsById('costFooterLabel').hidden=hvsIsAdmin();
     if(!hvsIsAdmin())hvsClosePriceEditor();
 }
+window.homeViewSaveFridgeChoice=(type,amount)=>{
+    hvsCurrentProfile().settings.FridgeChoice=type;
+    return hvsSetChangedCost('Fridge Cost',amount);
+};
 function hvsSetChangedCost(id,amount){
     const value=hvsToFiniteAmount(amount);
     if(typeof id!=='string'||!id.trim()||id.length>128||value===null) return false;
@@ -10647,6 +10654,7 @@ window.homeViewCanOpenUi=()=>!window.homeViewSessionIntentional &&
   !document.body.classList.contains('hvs-session-ending');
 function hvsCloseSessionWindows(){
   window.homeViewResetBedroomDaylight?.();
+  window.homeViewResetFridge?.();
   document.body.classList.add('hvs-session-ending');
   window.homeViewPendingPropertyOffer=false;
   window.homeViewHideLotLoading?.();
@@ -11150,7 +11158,8 @@ function hvsSendUnrealTransport(payload) {
       return false;
     }
     try {
-      localStream.emitUIInteraction(payload);
+      const result = localStream.emitUIInteraction(payload);
+      if(result === false){console.warn('[DEV MODE] UIInteraction was not accepted:',payload);return false;}
       console.info('[DEV MODE] Sent UIInteraction:', payload);
       return true;
     } catch (error) {
@@ -11161,19 +11170,21 @@ function hvsSendUnrealTransport(payload) {
   if (!application) return false;
   const daylightCommand = [payload?.load,payload?.end].includes('daylight-system') ||
     ['daylight_camera','daylight_month','day_time'].some(k=>Object.hasOwn(payload??{},k));
-  if(daylightCommand){
+  const fridgeCommand = Object.keys(payload??{}).some(key=>/^fridge(?:-0[123])?$/.test(key));
+  if(daylightCommand || fridgeCommand){
+    const source = fridgeCommand ? 'FRIDGE' : 'DAYLIGHT';
     const candidates=[
       ['PixelStreaming',window.homeViewArcwareAudioStream],
       ['Application',application]
     ];
     const selected=candidates.find(([,owner])=>typeof owner?.emitUIInteraction==='function');
-    if(!selected){console.warn('[DAYLIGHT] No object sender available');return false;}
+    if(!selected){console.warn('['+source+'] No object sender available');return false;}
     const [,owner]=selected;
     try{
       const result=owner.emitUIInteraction(payload);
-      if(result&&typeof result.catch==='function')result.catch(e=>console.warn('[DAYLIGHT] SDK rejection',e));
+      if(result&&typeof result.catch==='function')result.catch(e=>console.warn('['+source+'] SDK rejection',e));
       return result!==false;
-    }catch(e){console.warn('[DAYLIGHT] Object sender error',e);return false;}
+    }catch(e){console.warn('['+source+'] Object sender error',e);return false;}
   }
   // Arcware serializes UIInteraction itself. Send the startup descriptor as an object.
   const message = payload?.load === 'homeViewDemo' ? payload : JSON.stringify(payload);
@@ -11685,21 +11696,167 @@ for (const { id, messageKey } of cameraSliderBindings) {
   });
 }
 
+const HVS_LOCAL_STARTUP_DELAY = 1100;
+const HVS_LOCAL_LOAD_INTERVALS = [2000, 4000, 7000, 10000];
+let hvsLocalChannelOpenedAt = null;
+let hvsLocalLoadAttempts = 0;
+let hvsLocalNextLoadAt = 0;
+let hvsLocalSawLoaded = false;
+let hvsLocalPendingReadyAt = null;
+let hvsLocalStartupTimer = null;
+
+function hvsLocalChannelReady() {
+  return localStream?.webRtcController?.isDataChannelOpen?.() === true;
+}
+
+function hvsTryLocalHomeLoad(now = Date.now()) {
+  if (levelReady || window.homeViewSessionIntentional || homeViewTeardownStarted || !hvsLocalChannelReady()) return false;
+  if (hvsLocalLoadAttempts > HVS_LOCAL_LOAD_INTERVALS.length || now < hvsLocalNextLoadAt) return false;
+  if (!hvsSendUnrealTransport({load:"homeViewDemo"})) {
+    hvsLocalNextLoadAt = now + 500;
+    return false;
+  }
+  loadRequested = true;
+  hvsLastHomeLoadSentAt = now;
+  hvsLocalNextLoadAt = now + (HVS_LOCAL_LOAD_INTERVALS[hvsLocalLoadAttempts] ?? Infinity);
+  hvsLocalLoadAttempts++;
+  console.info("[LOCAL STARTUP] Sent load-home request", hvsLocalLoadAttempts);
+  return true;
+}
+
+function hvsStartLocalStartup() {
+  if (hvsLocalStartupTimer !== null) return;
+  const started = Date.now();
+  const check = () => {
+    hvsLocalStartupTimer = null;
+    if (levelReady || window.homeViewSessionIntentional || homeViewTeardownStarted) return;
+    const now = Date.now();
+    const channelReady = hvsLocalChannelReady();
+    if (channelReady) hvsLocalChannelOpenedAt ??= now;
+    else hvsLocalChannelOpenedAt = null;
+
+    const video = document.querySelector("#video-container video");
+    if (video) hvsRegisterVideoForRecovery(video);
+    const state = hvsStartupInspectVideo();
+    const visible = state.hasFrames && state.picture === "visible";
+    // The native curtain keeps sending Loaded roughly once a second until it opens.
+    if (channelReady && visible && hvsLocalPendingReadyAt !== null && now - hvsLocalPendingReadyAt >= 1700) {
+      hvsOnUnrealLevelReady();
+      return;
+    }
+    // Decoded frames can be the editor viewport after Stop. Only Unreal’s
+    // response to a load request can authorize the local game reveal.
+    if (channelReady && hvsLocalPendingReadyAt === null && (hvsLocalSawLoaded ||
+        (!visible && now - hvsLocalChannelOpenedAt >= HVS_LOCAL_STARTUP_DELAY))) {
+      if (!visible || !loadRequested) hvsTryLocalHomeLoad(now);
+    }
+
+    if (now - started < 60000) hvsLocalStartupTimer = setTimeout(check, 350);
+  };
+  hvsLocalStartupTimer = setTimeout(check, 0);
+}
+
+function hvsLocalStartupSignal(data) {
+  let value = data;
+  for (let depth = 0; depth < 5; depth++) {
+    if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) {
+      value = new TextDecoder().decode(value);
+    } else if (typeof value === "string") {
+      try { value = JSON.parse(value); } catch (_) { return ""; }
+    } else if (value && typeof value === "object") {
+      const signal = value.Game ?? value.game;
+      if (signal != null) return String(signal).trim().toLowerCase();
+      value = value.response ?? value.data ?? value.detail;
+    } else {
+      return "";
+    }
+  }
+  return "";
+}
+
+function hvsHandleGameStartupSignal(hvsGameSignal) {
+  if (dev_mode && levelReady) return;
+  if (dev_mode && hvsGameSignal === "loaded") {
+    mobileDevStatus("Game Loaded received; requesting homeViewDemo");
+    // Unreal is still waiting for load-home. Any previous ready notice was premature.
+    hvsLocalPendingReadyAt = null;
+    hvsStartLocalStartup();
+    // Play In Editor can start after the browser has already connected.
+    if (!hvsLocalSawLoaded) {
+      hvsLocalSawLoaded = true;
+      hvsLocalLoadAttempts = 0;
+      hvsLocalNextLoadAt = 0;
+      loadRequested = false;
+    }
+    hvsTryLocalHomeLoad();
+    return;
+  }
+  if (dev_mode && hvsGameSignal === "homeviewlevelloaded") {
+    if (!loadRequested) {
+      console.info("[LOCAL STARTUP] Ignored level-ready response received before load-home.");
+      return;
+    }
+    hvsLocalPendingReadyAt ??= Date.now();
+    hvsStartLocalStartup();
+    return;
+  }
+  if (hvsGameSignal === 'loaded' && !loadRequested && !levelReady) {
+    mobileDevStatus('Game Loaded received; requesting homeViewDemo');
+    unrealIsReadyForResolution = true;
+    loadRequested = sendUnreal({ load:'homeViewDemo' });
+    if(loadRequested)hvsLastHomeLoadSentAt=Date.now();
+    // Unreal is changing levels. Wait until HomeViewLevelLoaded before
+    // requesting the initial rendering resolution to avoid an early resize.
+  }
+  if (hvsGameSignal === 'homeviewlevelloaded') hvsOnUnrealLevelReady();
+}
+
+function hvsOnUnrealLevelReady() {
+  mobileDevStatus('HomeViewLevelLoaded received; opening UI');
+  if (MOBILE_DIAGNOSTICS) setTimeout(() => document.getElementById('homeview-mobile-diagnostics')?.remove(), 4000);
+  unrealIsReadyForResolution = true;
+  revealHomeView();
+  window.homeViewOnLevelReady?.();
+  // One initial resolution request is sufficient. Additional correction
+  // is only considered once actual video dimensions are available.
+  if(!HVS_QUALITY_MOBILE)setTimeout(() => sendViewportResolutionToUnreal('Home View level ready', true), 380);
+  hvsRefreshInitialPlayerFit();
+  // On initial mobile connection the Unreal video may still be 16:9 even
+  // though the phone's stage is much wider. Rotation fixed this before;
+  // perform the same aspect verification at startup with BOUNDED retries.
+  [2700, 4600].forEach(ms=>setTimeout(()=>{
+    const startupVideo=document.querySelector('#video-container video');
+    if(startupVideo?.videoWidth && startupVideo?.videoHeight && hvsStreamAspectMismatched())
+      sendViewportResolutionToUnreal('initial phone aspect correction',true);
+  },ms));
+}
+
 function receiveUnrealResponse(response) {
   if(window.homeViewSessionIntentional || homeViewTeardownStarted)return;
   if (MOBILE_DIAGNOSTICS && !levelReady) mobileDevStatus('Received message from Unreal');
   let data = response;
-  try { if (typeof response === 'string') data = JSON.parse(response); } catch (_) {}
+  // Epic normally supplies a JSON string; accept a wrapped message or bytes in local mode too.
+  if(dev_mode && data && typeof data==='object' && !('Game' in data) && !('game' in data)){
+    if(typeof MessageEvent!=='undefined' && data instanceof MessageEvent)data=data.data;
+    if(data instanceof ArrayBuffer || ArrayBuffer.isView(data)){
+      try{data=new TextDecoder().decode(data);}catch(_){}
+    }
+  }
+  try { if (typeof data === 'string') data = JSON.parse(data); } catch (_) {}
   // Some older Unreal builds return nested serialized strings.
   try { if (typeof data === 'string') data = JSON.parse(data); } catch (_) {}
+  const hvsGameSignal = dev_mode ? hvsLocalStartupSignal(data) : (data && typeof data === 'object'
+    ? String(data.Game ?? data.game ?? '').trim().toLowerCase() : '');
+  if (dev_mode && hvsGameSignal) {
+    // Handle startup before unrelated room, screenshot, and analytics callbacks.
+    hvsHandleGameStartupSignal(hvsGameSignal);
+    hvsLastGameSignal = hvsGameSignal;
+  }
+  if (data && typeof data === 'object' && window.homeViewReceiveFridge?.(data)) return;
   if (data && typeof data === 'object') window.homeViewReceiveBedroomDaylight?.(data);
   window.homeViewReceiveLotStatus?.(data);
   window.homeViewDiagnostics?.note(data);
-  // Accept both old and newer packaged builds' Game/game key casing. A
-  // location message must not swallow a simultaneous level-loaded signal.
-  const hvsGameSignal = data && typeof data === 'object'
-    ? String(data.Game ?? data.game ?? '').trim().toLowerCase() : '';
-  if(hvsGameSignal)hvsLastGameSignal=hvsGameSignal;
+  if(!dev_mode && hvsGameSignal)hvsLastGameSignal=hvsGameSignal;
   // Character location and yaw arrive each Tick. Handle them without console
   // spam, and without interfering with room/finish/game messages.
   if (window.homeViewHandleMapResponse?.(data) === true && !hvsGameSignal) return;
@@ -11718,33 +11875,7 @@ function receiveUnrealResponse(response) {
     // user actually clicked GENERATE IMAGE, preventing a permanent overlay.
     if (data.screenshot === 'generating' && screenshotRequestInFlight)
       showScreenshotOverlay('Generating high resolution image', true, false);
-    if (hvsGameSignal === 'loaded' && !loadRequested && !levelReady) {
-      mobileDevStatus('Game Loaded received; requesting homeViewDemo');
-      unrealIsReadyForResolution = true;
-      loadRequested = sendUnreal({ load:'homeViewDemo' });
-      if(loadRequested)hvsLastHomeLoadSentAt=Date.now();
-      // Unreal is changing levels. Wait until HomeViewLevelLoaded before
-      // requesting the initial rendering resolution to avoid an early resize.
-    }
-    if (hvsGameSignal === 'homeviewlevelloaded') {
-      mobileDevStatus('HomeViewLevelLoaded received; opening UI');
-      if (MOBILE_DIAGNOSTICS) setTimeout(() => document.getElementById('homeview-mobile-diagnostics')?.remove(), 4000);
-      unrealIsReadyForResolution = true;
-      revealHomeView();
-      window.homeViewOnLevelReady?.();
-      // One initial resolution request is sufficient. Additional correction
-      // is only considered once actual video dimensions are available.
-      if(!HVS_QUALITY_MOBILE)setTimeout(() => sendViewportResolutionToUnreal('Home View level ready', true), 380);
-      hvsRefreshInitialPlayerFit();
-      // On initial mobile connection the Unreal video may still be 16:9 even
-      // though the phone's stage is much wider. Rotation fixed this before;
-      // perform the same aspect verification at startup with BOUNDED retries.
-      [2700, 4600].forEach(ms=>setTimeout(()=>{
-        const startupVideo=document.querySelector('#video-container video');
-        if(startupVideo?.videoWidth && startupVideo?.videoHeight && hvsStreamAspectMismatched())
-          sendViewportResolutionToUnreal('initial phone aspect correction',true);
-      },ms));
-    }
+    if (!dev_mode) hvsHandleGameStartupSignal(hvsGameSignal);
   }
   if (typeof response === 'string' && response.startsWith('CreateScreenshot')) {
     if (screenshotRequestInFlight) handleScreenshotCompleted();
@@ -11824,7 +11955,7 @@ document.getElementById('hvsStartupTryHomeLoad')?.addEventListener('click',()=>{
     hvsLastHomeLoadSentAt=Date.now();
     hvsStartupSetNotice('slow','Load-home command sent. Waiting for Unreal to return its level-ready message.');
   }else{
-    hvsStartupSetNotice('stuck','The frontend cannot send commands to Arcware yet. No Unreal connection is available.');
+    hvsStartupSetNotice('stuck',dev_mode?'The local Unreal data channel is not ready yet. Check the local signalling server and Pixel Streaming connection.':'The frontend cannot send commands to Arcware yet. No Unreal connection is available.');
   }
 });
 document.getElementById('hvsStartupShowVideo')?.addEventListener('click',()=>{
@@ -12004,7 +12135,7 @@ window.homeViewStartupVideoStatus=()=>({
   rescueAttempted:hvsStartupRescueAttempted,rescueSentAt:hvsStartupRescueSentAt,
   waitingSeconds:hvsStartupVideoWaitStarted ? Math.round((performance.now()-hvsStartupVideoWaitStarted)/100)/10:0,
   ...hvsStartupVideoLastInspection,
-  note:'Video-only fallback; no automatic rescue load, reconnection or new cloud session.'
+  note:dev_mode ? 'Local gameplay requires a load-home request followed by an Unreal ready response.' : 'Video-only fallback; no automatic rescue load, reconnection or new cloud session.'
 });
 
 function hvsCompleteGameReveal() {
@@ -12022,6 +12153,7 @@ function hvsCompleteGameReveal() {
   setTimeout(()=>window.homeViewShowGameReady?.(),270);
   ui.classList.add('is-ready');
   window.homeViewLevelReady=true;
+  window.homeViewFridgeOnGameReady?.();
   window.homeViewDaylightOnGameReady?.();
   // Mobile settings were settled while loading; revealing sends no new resize/bitrate command.
   // Diagnostic failure must never leave the black curtain over a ready stream.
@@ -12660,7 +12792,7 @@ async function initialiseEpicLocalPlayer() {
     useUrlParams:true,
     initialSettings: {
       ss:DEV_SIGNAL_URL,
-      AutoConnect:true,
+      AutoConnect:false, // Register the response listener before connecting.
       AutoPlayVideo:true,
       StartVideoMuted:true,
       MatchViewportRes:true,
@@ -12673,6 +12805,12 @@ async function initialiseEpicLocalPlayer() {
     }
   });
   localStream = new PixelStreaming(config);
+  // Register before constructing the UI, so the initial Unreal readiness message is not missed.
+  if (typeof localStream.addResponseEventListener === 'function') {
+    localStream.addResponseEventListener('homeview_unreal_response', receiveUnrealResponse);
+  } else {
+    throw new Error('Local stream does not expose addResponseEventListener');
+  }
   localApp = new EpicApplication({
     stream:localStream,
     onColorModeChanged:isLight => {
@@ -12680,12 +12818,6 @@ async function initialiseEpicLocalPlayer() {
     }
   });
   application = localApp;
-  // IMPORTANT: This SDK decodes Unreal's data-channel messages for us.
-  if (typeof localStream.addResponseEventListener === 'function') {
-    localStream.addResponseEventListener('homeview_unreal_response', receiveUnrealResponse);
-  } else {
-    throw new Error('Local stream does not expose addResponseEventListener');
-  }
   // Source code from the working project uses Application.rootElement.
   const container = document.getElementById('video-container');
   const root = localApp.rootElement;
@@ -12699,8 +12831,23 @@ async function initialiseEpicLocalPlayer() {
   root.style.padding = '0';
   configureStreamingInputTarget(root);
   window.homeViewDiagnostics?.start();
-  console.info('[DEV MODE] Local Epic player mounted; waiting for Unreal Game:Loaded.');
-  mobileDevStatus('Player mounted; waiting for Unreal Game Loaded');
+  hvsStartLocalStartup();
+  localStream.connect();
+  // Keep the existing recovery buttons available when local startup takes longer.
+  setTimeout(()=>{
+    if(levelReady || window.homeViewSessionIntentional || homeViewTeardownStarted)return;
+    const state=hvsStartupInspectVideo();
+    const detail=!hvsLocalChannelReady()
+      ? 'The local Pixel Streaming data channel is not open. Check the streamer and signalling server at '+DEV_SIGNAL_URL+'.'
+      : loadRequested
+        ? 'The local load-home request was sent. Waiting for Unreal to acknowledge it or render the scene. Use LOAD HOME to retry manually.'
+        : state.hasFrames
+          ? 'Local video is connected. Waiting for the running Unreal game to announce readiness.'
+          : 'The local data channel is open. Waiting for Unreal to respond to the startup request.';
+    hvsStartupSetNotice('stuck',detail);
+  },20000);
+  console.info('[DEV MODE] Local Epic player mounted; waiting for the startup data channel.');
+  mobileDevStatus('Player mounted; waiting for the startup data channel');
   if (MOBILE_DIAGNOSTICS) setTimeout(() => { if (!levelReady && !loadRequested) mobileDevStatus('Still waiting for Game Loaded. Check signaling / only one player open.',true); else if (!levelReady) mobileDevStatus('Load requested; waiting for HomeViewLevelLoaded',true); }, 12000);
 }
 
@@ -13071,7 +13218,7 @@ mobileDevStatus('Page loaded; contacting local Unreal stream');
 if (dev_mode) {
   console.info('%cHOME VIEW DEMO — EPIC SDK DEV MODE / NO ARCWARE', 'color:#6f6;font-weight:bold');
   try { await initialiseEpicLocalPlayer(); }
-  catch (error) { console.error('[DEV MODE] Epic Pixel Streaming initialization failed:', error); mobileDevStatus('ERROR: ' + (error?.message || String(error)),true); }
+  catch (error) { console.error('[DEV MODE] Epic Pixel Streaming initialization failed:', error); mobileDevStatus('ERROR: ' + (error?.message || String(error)),true); hvsStartupSetNotice('stuck','Local Epic Pixel Streaming could not initialize: '+(error?.message||String(error))); }
 } else {
   console.info('HOME VIEW DEMO — LIVE ARCWARE MODE');
   // Only download the Arcware SDK in live mode, preventing any cloud session in dev mode.
@@ -15077,4 +15224,333 @@ window.addEventListener('keyup',event=>{
 })();
 
 </script>
+<style id="hvs-fridge-style">
+  #hvsFridgeOfferDialog .layoutOfferButtons { grid-template-columns: 1fr; }
+  #hvsFridgeReopen {
+    position: fixed; left: max(16px, env(safe-area-inset-left)); top: max(16px, env(safe-area-inset-top)); width: auto;
+    z-index: 14999; min-height: 44px; padding-inline: 18px;
+    background: rgba(26, 32, 35, .62); backdrop-filter: blur(12px);
+  }
+  #hvsFridgeInspection {
+    position: fixed; z-index: 14999; inset: 0; pointer-events: none; outline: none;
+  }
+  #hvsFridgePanel {
+    position: absolute; left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: min(420px, calc(100% - max(32px, calc(env(safe-area-inset-left) + env(safe-area-inset-right) + 16px))));
+    max-height: 54svh; overflow: auto; box-sizing: border-box; pointer-events: auto;
+    color: white; font-family: "HomeView Myriad", Arial, sans-serif;
+    padding: 17px; border-radius: 22px; border: 1px solid rgba(255,255,255,.23);
+    background: linear-gradient(163deg, rgba(49,55,58,.54), rgba(16,22,27,.72));
+    backdrop-filter: blur(15.4px) saturate(112%);
+    box-shadow: 0 20px 65px rgba(0,0,0,.37), inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  #hvsFridgePanel h2 { font-size: 17px; margin: 0 0 11px; }
+  .hvsFridgeModels, .hvsFridgeActions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hvsFridgeActions { margin-top: 10px; }
+  #hvsFridgePanel .layoutChoiceButton {
+    width: 100%; min-height: 44px; height: auto; padding: 8px 5px; font-size: 11px;
+    line-height: 1.15; white-space: normal; overflow-wrap: break-word;
+  }
+  .hvsFridgeModels .layoutChoiceButton span { display: block; margin-top: 4px; font-weight: 400; }
+  #hvsFridgePanel .layoutChoiceButton:disabled { cursor: default; opacity: .65; }
+  #hvsFridgePanel .layoutChoiceButton.is-selected:disabled { opacity: .92; }
+  #hvsFridgePanel .layoutChoiceButton:focus-visible, #hvsFridgeReopen:focus-visible {
+    outline: 2px solid white; outline-offset: 2px;
+  }
+  #hvsFridgeStatus { font-size: 12px; margin: 9px 0 0; }
+  #hvsFridgeStatus:empty { display: none; }
+  #hvsFridgeRefresh { margin-top: 8px; }
+  :is(#hvsFridgeInspection, #hvsFridgeReopen, #hvsFridgeRefresh, #hvsFridgeOfferStatus)[hidden] { display: none; }
+  body.hvs-fridge-active :is(#homeViewUI, #hvsGameSoundButton) { visibility: hidden !important; }
+  @media (max-height: 540px) and (min-aspect-ratio: 3/2) {
+    #hvsFridgePanel { width: min(345px, 48vw); padding: 12px; bottom: 10px; max-height: 84svh; }
+    #hvsFridgePanel h2 { font-size: 14px; margin-bottom: 8px; }
+    #hvsFridgePanel .layoutChoiceButton { min-height: 40px; }
+  }
+</style>
+<div id="hvsFridgeOffer" aria-hidden="true" inert>
+  <section id="hvsFridgeOfferDialog" role="dialog" aria-modal="false"
+           aria-labelledby="hvsFridgeOfferTitle" aria-describedby="hvsFridgeOfferDescription">
+    <div class="hvsLayoutOfferHeader">
+      <h2 id="hvsFridgeOfferTitle" class="layoutOfferTitle">FIND YOUR PERFECT FRIDGE</h2>
+      <button id="hvsFridgeOfferClose" type="button" aria-label="Dismiss fridge invitation">×</button>
+    </div>
+    <p id="hvsFridgeOfferDescription" class="layoutOfferDescription">Would you like to explore three fridge options for your kitchen?</p>
+    <div class="layoutOfferButtons">
+      <button id="hvsFridgeStart" class="layoutChoiceButton is-selected" type="button">EXPLORE FRIDGES</button>
+    </div>
+    <button id="hvsFridgeLater" class="layoutOfferDismiss" type="button">MAYBE LATER</button>
+    <p id="hvsFridgeOfferStatus" class="layoutOfferDescription" role="status" hidden></p>
+  </section>
+</div>
+<button id="hvsFridgeReopen" class="layoutChoiceButton" type="button" hidden>FRIDGE OPTIONS</button>
+<section id="hvsFridgeInspection" aria-labelledby="hvsFridgePanelTitle" tabindex="-1" hidden>
+  <div id="hvsFridgePanel">
+    <h2 id="hvsFridgePanelTitle" class="layoutOfferTitle">FRIDGE OPTIONS</h2>
+    <div class="hvsFridgeModels" role="group" aria-label="Choose a fridge">
+      <button data-fridge-type="01" class="layoutChoiceButton" type="button">ESSENTIAL<span></span></button>
+      <button data-fridge-type="02" class="layoutChoiceButton" type="button">GALLERY<span></span></button>
+      <button data-fridge-type="03" class="layoutChoiceButton" type="button">SIGNATURE<span></span></button>
+    </div>
+    <div class="hvsFridgeActions" role="group" aria-label="Fridge preview controls">
+      <button id="hvsFridgeTop" class="layoutChoiceButton" type="button">TOP DOORS</button>
+      <button id="hvsFridgeFreezer" class="layoutChoiceButton" type="button">FREEZER</button>
+      <button id="hvsFridgeExit" class="layoutChoiceButton" type="button">EXIT VIEW</button>
+    </div>
+    <button id="hvsFridgeRefresh" class="layoutChoiceButton" type="button" hidden>RECONNECT PREVIEW</button>
+    <p id="hvsFridgeStatus" role="status"></p>
+  </div>
+</section>
+
+<script id="hvs-fridge-controller">
+(() => {
+  const models = {
+    '01': { name: 'Essential', price: 1799 },
+    '02': { name: 'Gallery', price: 2899 },
+    '03': { name: 'Signature', price: 4699 }
+  };
+  const byId = id => document.getElementById(id);
+  const offer = byId('hvsFridgeOffer');
+  const reopen = byId('hvsFridgeReopen');
+  const panel = byId('hvsFridgeInspection');
+  const start = byId('hvsFridgeStart');
+  const exit = byId('hvsFridgeExit');
+  const top = byId('hvsFridgeTop');
+  const freezer = byId('hvsFridgeFreezer');
+  const refresh = byId('hvsFridgeRefresh');
+  const modelButtons = Array.from(panel.querySelectorAll('[data-fridge-type]'));
+  const status = byId('hvsFridgeStatus');
+  const offerStatus = byId('hvsFridgeOfferStatus');
+  const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
+
+  let phase = 'idle';
+  let type = '02';
+  let section = 'closed';
+  let near = false;
+  let wantsOffer = false;
+  let busy = false;
+  let pending = null;
+  let timer = 0;
+  let needsRefresh = false;
+  let sequence = 0;
+  let message = '';
+
+  window.homeViewFridgeLabel = id => models[id] ? models[id].name + ' fridge' : 'Fridge';
+
+  modelButtons.forEach(button => {
+    const model = models[button.dataset.fridgeType];
+    button.querySelector('span').textContent = cad.format(model.price);
+    button.addEventListener('click', () => send('fridge-' + button.dataset.fridgeType, 'select'));
+  });
+
+  function canShow() {
+    return window.homeViewLevelReady === true && window.homeViewCanOpenUi?.() !== false &&
+      !document.body.matches('.hvs-movie-active, .hvs-bedroom-daylight') &&
+      !document.querySelector('#introOverlay, #gameReadyOverlay:not([hidden]), #hvsLayoutRoomPrompt.is-open, #hvsDaylightOffer.is-open, #hvsPropertyPrompt.is-open, #hvsAfkOverlay.is-visible');
+  }
+
+  function setOffer(show) {
+    offer.classList.toggle('is-open', show);
+    offer.setAttribute('aria-hidden', String(!show));
+    offer.inert = !show;
+  }
+
+  function render() {
+    const inspecting = phase !== 'idle';
+    const available = canShow();
+    const wasHidden = panel.hidden;
+    document.body.classList.toggle('hvs-fridge-active', inspecting);
+    if (!inspecting && panel.contains(document.activeElement)) document.activeElement.blur();
+    panel.hidden = !inspecting;
+    setOffer(available && near && wantsOffer && !inspecting);
+    reopen.hidden = !available || !near || wantsOffer || inspecting;
+    const disabled = phase !== 'active' || busy || !!pending || needsRefresh;
+    modelButtons.forEach(button => {
+      const selected = button.dataset.fridgeType === type;
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', String(selected));
+      button.disabled = disabled;
+    });
+    top.disabled = disabled || section === 'top';
+    freezer.disabled = disabled || section === 'freezer';
+    top.setAttribute('aria-pressed', String(section === 'top'));
+    freezer.setAttribute('aria-pressed', String(section === 'freezer'));
+    top.classList.toggle('is-selected', section === 'top');
+    freezer.classList.toggle('is-selected', section === 'freezer');
+    exit.disabled = disabled;
+    refresh.hidden = !needsRefresh;
+    if (inspecting) {
+      status.textContent = message || (phase === 'entering' ? 'Opening fridge preview…'
+        : phase === 'exiting' ? 'Returning to your kitchen…'
+        : pending || busy ? 'Updating fridge preview…' : '');
+      if (wasHidden) panel.focus({ preventScroll: true });
+    }
+    offerStatus.textContent = inspecting ? '' : message;
+    offerStatus.hidden = !offerStatus.textContent;
+  }
+
+  function clearPending() {
+    clearTimeout(timer);
+    pending = null;
+  }
+
+  function saveChoice(id) {
+    const model = models[id];
+    if (model) window.homeViewSaveFridgeChoice?.(id, model.price);
+  }
+
+  function refreshState() {
+    if (window.homeViewSend?.({ fridge: 'status' }) !== true) {
+      message = 'The preview is waiting for the game connection.';
+      render();
+    }
+  }
+
+  function send(key, action, restore = false) {
+    if (pending || busy || needsRefresh) return;
+    if ((action === 'start' && (phase !== 'idle' || !near)) || (action !== 'start' && phase !== 'active')) return;
+    const requestId = 'fridge-' + Date.now() + '-' + ++sequence;
+    pending = { requestId, action, type: key.slice(-2), restore, previousPhase: phase, requestedStatus: false };
+    message = '';
+    if (action === 'start') phase = 'entering';
+    if (action === 'exit') phase = 'exiting';
+
+    if (window.homeViewSend?.({ [key]: action, requestId }) !== true) {
+      phase = pending.previousPhase;
+      clearPending();
+      message = 'The preview is waiting for the game connection. Please try again.';
+      render();
+      return;
+    }
+    timer = setTimeout(() => {
+      if (!pending) return;
+      pending.requestedStatus = true;
+      refreshState();
+      timer = setTimeout(() => {
+        if (!pending) return;
+        phase = pending.previousPhase;
+        clearPending();
+        needsRefresh = phase !== 'idle';
+        message = 'The game took longer than expected to respond.';
+        render();
+      }, 4000);
+    }, 5000);
+    render();
+  }
+
+  function dismissOffer() {
+    wantsOffer = false;
+    message = '';
+    render();
+    if (!reopen.hidden) reopen.focus({ preventScroll: true });
+  }
+
+  start.addEventListener('click', () => send('fridge', 'start'));
+  byId('hvsFridgeOfferClose').addEventListener('click', dismissOffer);
+  byId('hvsFridgeLater').addEventListener('click', dismissOffer);
+  reopen.addEventListener('click', () => {
+    wantsOffer = true;
+    message = '';
+    render();
+    start.focus({ preventScroll: true });
+  });
+  top.addEventListener('click', () => send('fridge-' + type, 'open-top'));
+  freezer.addEventListener('click', () => send('fridge-' + type, 'open-freezer'));
+  exit.addEventListener('click', () => send('fridge', 'exit'));
+  refresh.addEventListener('click', refreshState);
+
+  window.homeViewReceiveFridge = data => {
+    const key = ['fridge', 'fridge-01', 'fridge-02', 'fridge-03'].find(name => Object.hasOwn(data, name));
+    if (!key) return false;
+    const event = data[key];
+    if (event === 'options' || event === 'out-of-range') {
+      const isNear = event === 'options';
+      if (isNear && !near && phase === 'idle') wantsOffer = true;
+      near = isNear;
+      if (!near) wantsOffer = false;
+      render();
+      return true;
+    }
+    if (!['ready', 'exited', 'state', 'error', 'selected', 'open-top', 'open-freezer'].includes(event)) return true;
+
+    if (models[data.type]) type = data.type;
+    if (['closed', 'top', 'freezer'].includes(data.section)) section = data.section;
+    if (typeof data.near === 'boolean') {
+      if (data.near && !near && phase === 'idle') wantsOffer = true;
+      near = data.near;
+    }
+    if (['idle', 'entering', 'active', 'exiting'].includes(data.phase)) phase = data.phase;
+    busy = data.busy === true;
+
+    const request = pending;
+    const matching = request && data.requestId === request.requestId;
+    if (matching || (event === 'state' && request?.requestedStatus && !busy)) {
+      clearPending();
+      needsRefresh = false;
+      if (event === 'error') {
+        message = data.reason === 'out-of-range' ? 'Move closer to the fridge and try again.'
+          : 'That action could not be completed. Please try again.';
+      } else {
+        message = '';
+      }
+      if (request.action === 'select' && type === request.type && !request.restore &&
+          (event === 'selected' || event === 'state')) saveChoice(type);
+    } else if (event === 'state' && !busy) {
+      needsRefresh = false;
+      message = '';
+    }
+
+    if (event === 'ready' || event === 'exited' || phase === 'active') wantsOffer = false;
+    render();
+    if (event === 'ready' && matching) {
+      const savedChoice = window.homeViewGetFinishChoice?.('FridgeChoice');
+      if (models[savedChoice] && savedChoice !== type) send('fridge-' + savedChoice, 'select', true);
+    }
+    return true;
+  };
+
+  window.homeViewFridgeOnGameReady = () => {
+    render();
+    refreshState();
+  };
+  window.homeViewResetFridge = () => {
+    clearPending();
+    phase = 'idle';
+    type = '02';
+    section = 'closed';
+    near = wantsOffer = busy = needsRefresh = false;
+    message = '';
+    render();
+  };
+
+  // If another HomeView offer is covering the invitation, reveal it when the other offer closes.
+  const observer = new MutationObserver(render);
+  ['hvsLayoutRoomPrompt', 'hvsDaylightOffer', 'hvsPropertyPrompt', 'hvsAfkOverlay'].forEach(id => {
+    const other = byId(id);
+    if (other) observer.observe(other, { attributes: true, attributeFilter: ['class'] });
+  });
+  const gameReadyOverlay = byId('gameReadyOverlay');
+  if (gameReadyOverlay) observer.observe(gameReadyOverlay, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => {
+    const blocked = document.body.matches('.hvs-movie-active, .hvs-bedroom-daylight');
+    if (blocked !== blockWasVisible) {
+      blockWasVisible = blocked;
+      render();
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  let blockWasVisible = document.body.matches('.hvs-movie-active, .hvs-bedroom-daylight');
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (offer.classList.contains('is-open')) dismissOffer();
+    else if (phase === 'active' && !exit.disabled) send('fridge', 'exit');
+    else return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  render();
+})();
+</script>
+
 </body></html>
