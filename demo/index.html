@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-07-fridge-live">
+<meta name="hvs-release" content="2026-12-08-stream-fridge-live">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-12-07-fridge-live';
+  window.homeViewRelease='2026-12-08-stream-fridge-live';
 })();
 </script>
 
@@ -10948,7 +10948,7 @@ window.addEventListener('resize',hvsUpdateHowToScale);
 // false = connect to LIVE Arcware cloud
 // ================================================================
 // Pre-Lux streaming baseline, October 30; current buyer features retained.
-const HVS_REQUESTED_MAX_FPS = 30; // Maximum on every platform, including fallbacks.
+const HVS_REQUESTED_MAX_FPS = 30; // Live target; 24 FPS request was not effective in cloud testing.
 const dev_mode = false; // true=local Epic Pixel Streaming, false=Arcware
 const dev_mobile_mode = false; // true=connect local stream by this page's LAN IP (phone testing); false=127.0.0.1 (PC testing)
 // Mobile mode only changes the local signalling URL. Live Arcware mode is unchanged.
@@ -12017,7 +12017,7 @@ class HvsStartupPlaybackGate {
     const dt=now-p.at;
     if(dt<1000)return false;
     this.fps=(state.progressFrames-p.frames)*1000/dt;
-    this.healthyMs=this.fps>=27 ? this.healthyMs+dt : 0;
+    this.healthyMs=this.fps>=HVS_REQUESTED_MAX_FPS*0.9 ? this.healthyMs+dt : 0;
     this.previous={...p,frames:state.progressFrames,at:now};
     return this.healthyMs>=4000;
   }
@@ -12153,9 +12153,10 @@ function hvsCompleteGameReveal() {
   setTimeout(()=>window.homeViewShowGameReady?.(),270);
   ui.classList.add('is-ready');
   window.homeViewLevelReady=true;
+  if(!dev_mode && !HVS_QUALITY_MOBILE) hvsApplyBitrateHint();
   window.homeViewFridgeOnGameReady?.();
   window.homeViewDaylightOnGameReady?.();
-  // Mobile settings were settled while loading; revealing sends no new resize/bitrate command.
+  // Mobile settings settle while loading; desktop receives the tested ceiling at reveal.
   // Diagnostic failure must never leave the black curtain over a ready stream.
   try{window.homeViewDiagnostics?.markRevealed();}
   catch(error){console.warn('[TIMING TEST] Reveal measurement failed; continuing game reveal.',error);} 
@@ -12504,12 +12505,10 @@ let localStyles = null;
 // cloud-controlled encoder settings can override it. No resolution changes.
 const HVS_QUALITY_MOBILE = /Android|iPhone|iPod|iPad/i.test(navigator.userAgent) ||
   (window.matchMedia('(pointer:coarse)').matches && Math.min(innerWidth,innerHeight)<900);
-// Mobile: WebRTC owns bandwidth adaptation beneath a 4 Mbps ceiling.
-// This is a maximum, not a forced sending rate; minimum bitrate stays zero.
-// Do not interpret low incoming FPS as network congestion: Unreal/encoder
-// stalls can cause it too. The former FPS ladder could stick at 1.3 Mbps.
-// Preserve the existing desktop controller and bitrate tiers.
-const HVS_QUALITY_LEVELS = HVS_QUALITY_MOBILE ? [4000] : [5000,7000,10000,14000];
+// WebRTC owns bandwidth adaptation beneath the tested 2 Mbps mobile / 10 Mbps desktop ceilings.
+// These are maximum hints, not forced sending rates; minimum bitrate stays zero.
+// Do not interpret low incoming FPS as network congestion: Unreal/encoder stalls can cause it too.
+const HVS_QUALITY_LEVELS = HVS_QUALITY_MOBILE ? [2000] : [10000]; // Live tested ceilings; WebRTC still adapts.
 let hvsQualityIndex=0;
 let hvsQualityConfig=null;
 let hvsQualityTimer=null;
@@ -12526,12 +12525,12 @@ function hvsApplyBitrateHint(){
   try{
     if(typeof hvsQualityConfig?.setNumericSetting==='function'){
       hvsQualityConfig.setNumericSetting('WebRTCMaxBitrate',limit);
-      if(HVS_QUALITY_MOBILE){
+      {
         hvsQualityConfig.setNumericSetting('WebRTCMinBitrate',0);
         hvsQualityConfig.setNumericSetting('WebRTCFPS',HVS_REQUESTED_MAX_FPS);
       }
     }
-    if(HVS_QUALITY_MOBILE){
+    {
       hvsMobileLastAttemptAt=Date.now();
       // SDK numeric settings use kbps; the native UE Command uses bits/second.
       hvsMobileRateSendOk=hvsSendMobileCommand({'WebRTC.MaxBitrate':limit*1000,
@@ -12544,16 +12543,16 @@ function hvsApplyBitrateHint(){
 }
 async function hvsMonitorQuality(){
   if(!hvsQualityAllowed() || window.homeViewConnectionProblem || hvsRecoveryInProgress)return;
-  if(HVS_QUALITY_MOBILE && Date.now()-hvsMobileLastAttemptAt>=5000){
+  if(Date.now()-hvsMobileLastAttemptAt>=5000){
     const sdkMax=hvsQualityConfig?.getNumericSettingValue?.('WebRTCMaxBitrate');
     const sdkFps=hvsQualityConfig?.getNumericSettingValue?.('WebRTCFPS');
     if(!hvsMobileRateSendOk || sdkMax!==HVS_QUALITY_LEVELS[hvsQualityIndex] || sdkFps!==HVS_REQUESTED_MAX_FPS)
       hvsApplyBitrateHint();
   }
-  // Native WebRTC adapts the mobile stream to available network bandwidth.
+  // Native WebRTC adapts both streams to available network bandwidth.
   // Only reassert the configured ceiling above if the server overwrites it;
-  // no second mobile controller, FPS-triggered reductions, or extra RTC poll.
-  if(HVS_QUALITY_MOBILE)return;
+  // no separate FPS-triggered reductions or extra RTC poll for fixed ceilings.
+  if(HVS_QUALITY_LEVELS.length===1)return;
   const pc=hvsRtcPeer();
   if(!pc?.getStats)return;
   try {
@@ -13046,7 +13045,7 @@ if(new URLSearchParams(location.search).get('diagnostics')==='1'){
       this.samples.push(row);if(this.samples.length>600)this.samples.shift();return row;
     }
     summary(reason){return{
-      version:'HVS mobile diagnostics 9 — MaxQP 40 comparison',mobileRequest:window.homeViewMobileTuningStatus?.()||null,reason,finishedAt:new Date().toISOString(),
+      version:`HVS live diagnostics — ${HVS_QUALITY_MOBILE?'2':'10'} Mbps / ${HVS_REQUESTED_MAX_FPS} FPS`,mobileRequest:window.homeViewMobileTuningStatus?.()||null,reason,finishedAt:new Date().toISOString(),
       wallSeconds:Math.round((Date.now()-this.started)/1000),measuredSeconds:+this.seconds.toFixed(1),
       averageIncomingFps:this.arrivedSeconds?+(this.arrivedFrames/this.arrivedSeconds).toFixed(1):null,
       averageKbps:this.byteSeconds?Math.round(this.videoBytes*8/this.byteSeconds/1000):null,
@@ -15241,7 +15240,11 @@ window.addEventListener('keyup',event=>{
     max-height: 54svh; overflow: auto; box-sizing: border-box; pointer-events: auto;
     color: white; font-family: "HomeView Myriad", Arial, sans-serif;
     padding: 17px; border-radius: 22px; border: 1px solid rgba(255,255,255,.23);
-    background: linear-gradient(163deg, rgba(49,55,58,.54), rgba(16,22,27,.72));
+    background: linear-gradient(163deg,
+        rgba(255,255,255,.095) 0%,
+        rgba(29,36,39,.25) 35%,
+        rgba(16,22,27,.40) 100%);
+    -webkit-backdrop-filter: blur(15.4px) saturate(112%);
     backdrop-filter: blur(15.4px) saturate(112%);
     box-shadow: 0 20px 65px rgba(0,0,0,.37), inset 0 1px 0 rgba(255,255,255,.15);
   }
@@ -15258,8 +15261,12 @@ window.addEventListener('keyup',event=>{
   #hvsFridgePanel .layoutChoiceButton:focus-visible, #hvsFridgeReopen:focus-visible {
     outline: 2px solid white; outline-offset: 2px;
   }
-  #hvsFridgeStatus { font-size: 12px; margin: 9px 0 0; }
-  #hvsFridgeStatus:empty { display: none; }
+  /* Keep live status accessible without altering the bottom-anchored panel height. */
+  #hvsFridgeStatus {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%);
+    white-space: nowrap; border: 0; pointer-events: none;
+  }
   #hvsFridgeRefresh { margin-top: 8px; }
   :is(#hvsFridgeInspection, #hvsFridgeReopen, #hvsFridgeRefresh, #hvsFridgeOfferStatus)[hidden] { display: none; }
   body.hvs-fridge-active :is(#homeViewUI, #hvsGameSoundButton) { visibility: hidden !important; }
