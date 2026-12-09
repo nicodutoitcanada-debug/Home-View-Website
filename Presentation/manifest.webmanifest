@@ -1,0 +1,18 @@
+{
+  "id": "/Presentation/",
+  "name": "Home View Solutions | Presentation",
+  "short_name": "Home View Presentation",
+  "start_url": "/Presentation/",
+  "scope": "/Presentation/",
+  "display": "standalone",
+  "background_color": "#090b0d",
+  "theme_color": "#090b0d",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png?v=56",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
