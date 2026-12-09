@@ -1,0 +1,18 @@
+{
+  "id": "/presentation-qr/",
+  "name": "Home View | Presentation QR",
+  "short_name": "Presentation QR",
+  "start_url": "/presentation-qr/",
+  "scope": "/presentation-qr/",
+  "display": "standalone",
+  "background_color": "#050a12",
+  "theme_color": "#050a12",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
