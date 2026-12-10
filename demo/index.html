@@ -7569,7 +7569,7 @@ renderEditMenu();
 /* ================================================================
    KITCHEN_SELECTOR_MENU — one data structure owns the hit regions.
    Coordinates measured against the supplied 813 x 667 NUMBERED png.
-   08 deliberately unused: the reference image has no '08' target.
+   Zone 09 uses overlay artwork 08; the numbered reference has no zone 08.
    IMPORTANT: backend messages not defined yet. UI previews only.
    ================================================================ */
 const KITCHEN_ART_SIZE = Object.freeze({ width:813, height:667 });
@@ -7581,7 +7581,7 @@ const KITCHEN_TARGETS = Object.freeze([
   { no:'05', x:424, y:509, w:110, h:95,  label:'Island countertop' },
   { no:'06', x:764, y:211, w:72,  h:89,  label:'Right-side upper cupboard' },
   { no:'07', x:622, y:182, w:89,  h:86,  label:'Cupboards over refrigerator' },
-  { no:'09', x:230, y:582, w:106, h:100, label:'Island end panel' },
+  { no:'09', overlayNo:'08', x:230, y:582, w:106, h:100, label:'Island end panel' },
   { no:'10', x:673, y:583, w:116, h:101, label:'Flooring' }
 ]);
 const kitchenMenuWrapper = document.getElementById('kitchenMenuWrapper');
@@ -7601,7 +7601,7 @@ function kitchenSetHoveredTarget(no) {
 }
 for (const item of KITCHEN_TARGETS) {
   const over=document.createElement('img');
-  over.src=`Kitchen/over ${item.no}.png`;
+  over.src=`Kitchen/over ${item.overlayNo || item.no}.png`;
   over.className='kitchenOverlayArtwork';
   over.alt='';
   over.decoding='async';
