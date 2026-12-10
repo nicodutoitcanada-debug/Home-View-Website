@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-08-stream-fridge-live">
+<meta name="hvs-release" content="2026-12-10-resize-fridge-live">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-12-08-stream-fridge-live';
+  window.homeViewRelease='2026-12-10-resize-fridge-live';
 })();
 </script>
 
@@ -3043,7 +3043,7 @@ protected price storage, and user profile database.
    Shared Home View glass invitation for bonus rooms and daylight.
    Both cards leave the game interactive around the invitation.
    =============================================================== */
-:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer) {
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, :is(#hvsFridgeOffer, #hvsCompactOffer)) {
     position:fixed;inset:0;z-index:15000;display:flex;align-items:center;justify-content:center;
     padding:20px;box-sizing:border-box;
     /* NON-MODAL: keep the live game fully visible and interactive around the card. */
@@ -3052,10 +3052,10 @@ protected price storage, and user profile database.
     opacity:0;visibility:hidden;pointer-events:none;
     transition:opacity .32s ease,visibility 0s linear .32s;
 }
-:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer).is-open {
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, :is(#hvsFridgeOffer, #hvsCompactOffer)).is-open {
     opacity:1;visibility:visible;pointer-events:none;transition-delay:0s;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) {
     pointer-events:auto;
     width:min(430px,100%);max-height:min(90dvh,650px);overflow:auto;
     border:1px solid rgba(255,255,255,.23);border-radius:24px;
@@ -3070,30 +3070,30 @@ protected price storage, and user profile database.
     color:white;transform:translateY(18px) scale(.94);
     transition:transform .55s cubic-bezier(.22,1,.36,1);
 }
-:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer).is-open :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) { transform:translateY(0) scale(1); }
+:is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, :is(#hvsFridgeOffer, #hvsCompactOffer)).is-open :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) { transform:translateY(0) scale(1); }
 /* Match the existing upstairs selector's compact close icon. A dedicated
    balanced header keeps the title centered without overlapping the button. */
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .hvsLayoutOfferHeader {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .hvsLayoutOfferHeader {
     display:grid;grid-template-columns:28px minmax(0,1fr) 28px;
     align-items:center;column-gap:6px;margin:0 0 13px;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferTitle {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferTitle {
     grid-column:2;grid-row:1;min-width:0;
     font-weight:700;letter-spacing:.09em;font-size:21px;
     line-height:1.2;text-align:center;margin:0;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDescription {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferDescription {
     font-size:14px;line-height:1.45;font-weight:300;color:rgba(255,255,255,.88);
     margin:0 0 19px;text-align:center;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferButtons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferButtons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 #hvsLayoutRoomDialog .hvsLayoutPreviewChoice {min-width:0;display:flex;flex-direction:column;gap:8px;}
 #hvsLayoutRoomDialog .hvsLayoutPreviewImage {
     display:block;width:100%;height:clamp(105px,20vh,190px);object-fit:contain;
     box-sizing:border-box;padding:3px;border:0;border-radius:12px;background:transparent;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutChoiceButton {width:100%;min-height:47px;height:auto;padding:10px 7px;font-size:12px;white-space:normal;overflow-wrap:break-word;}
-:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose, #hvsFridgeOfferClose) {
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutChoiceButton {width:100%;min-height:47px;height:auto;padding:10px 7px;font-size:12px;white-space:normal;overflow-wrap:break-word;}
+:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose, :is(#hvsFridgeOfferClose, #hvsCompactOfferClose)) {
     grid-column:3;grid-row:1;justify-self:end;display:grid;place-items:center;
     width:28px;height:28px;margin:0;padding:0;min-width:28px;min-height:28px;
     border:0;border-radius:50%;
@@ -3101,28 +3101,28 @@ protected price storage, and user profile database.
     font:600 20px/1 "HomeView Myriad",Arial,sans-serif;
     cursor:pointer;touch-action:manipulation;
 }
-:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose, #hvsFridgeOfferClose):focus-visible {outline:2px solid #fff;outline-offset:2px;}
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDismiss {
+:is(#hvsLayoutRoomClose, #hvsDaylightOfferClose, #hvsDaylightMonthClose, :is(#hvsFridgeOfferClose, #hvsCompactOfferClose)):focus-visible {outline:2px solid #fff;outline-offset:2px;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferDismiss {
     display:block;margin:16px auto 0;border:0;background:transparent;cursor:pointer;
     padding:7px 15px;color:rgba(255,255,255,.7);font:600 12px "HomeView Myriad",Arial,sans-serif;
 }
-:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDismiss:hover {color:#fff;}
+:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferDismiss:hover {color:#fff;}
 #hvsLayoutRoomDialog .layoutOfferFoot {
     margin:13px 0 0;text-align:center;color:rgba(255,255,255,.61);font-size:11px;font-weight:300;
 }
 /* The lounge offer is deliberately non-modal. Existing Home View controls,
    Pixel Streaming input and status UI remain available around the card. */
 @media(max-width:500px){
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) {padding:18px 15px;border-radius:19px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferTitle {font-size:17px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferDescription {font-size:12px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutOfferButtons {gap:8px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) {padding:18px 15px;border-radius:19px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferTitle {font-size:17px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferDescription {font-size:12px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutOfferButtons {gap:8px;}
     #hvsLayoutRoomDialog .hvsLayoutPreviewChoice {gap:5px;}
     #hvsLayoutRoomDialog .hvsLayoutPreviewImage {height:clamp(76px,22vh,130px);padding:2px;border-radius:8px;}
-    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) .layoutChoiceButton {min-height:39px;padding:8px 5px;font-size:10px;}
+    :is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) .layoutChoiceButton {min-height:39px;padding:8px 5px;font-size:10px;}
 }
 @media(prefers-reduced-motion:reduce){
-    :is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, #hvsFridgeOffer),:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, #hvsFridgeOfferDialog) {transition-duration:.01ms !important;}
+    :is(#hvsLayoutRoomPrompt, #hvsDaylightOffer, :is(#hvsFridgeOffer, #hvsCompactOffer)),:is(#hvsLayoutRoomDialog, #hvsDaylightOfferDialog, #hvsDaylightMonthDialog, :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog)) {transition-duration:.01ms !important;}
 }
 </style>
 
@@ -4453,7 +4453,7 @@ html::-webkit-scrollbar-thumb:hover, html *::-webkit-scrollbar-thumb:hover {
 #hvsAfkOverlay .hvsSystemCard,#hvsSessionScreen .hvsSystemCard {
   --hvs-glass-radius:13px;--hvs-glass-sat:120%;
 }
-#hvsLayoutRoomDialog,#hvsDaylightOfferDialog,#hvsFridgeOfferDialog,#hvsPropertyDialog {--hvs-glass-radius:12px;--hvs-glass-sat:120%;}
+#hvsLayoutRoomDialog,#hvsDaylightOfferDialog,:is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog),#hvsPropertyDialog {--hvs-glass-radius:12px;--hvs-glass-sat:120%;}
 
 /* The selectors below correspond to the SAME state changes that already
    slide/fade the real windows in. Animations naturally restart at re-open.
@@ -4472,7 +4472,7 @@ body.cost-open #homeViewUI.is-ready #calculatorMenuWrapper .hvsGlass,
 #hvsSessionScreen.is-visible .hvsSystemCard,
 #hvsLayoutRoomPrompt.is-open #hvsLayoutRoomDialog,
 #hvsDaylightOffer.is-open #hvsDaylightOfferDialog,
-#hvsFridgeOffer.is-open #hvsFridgeOfferDialog,
+:is(#hvsFridgeOffer, #hvsCompactOffer).is-open :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog),
 #hvsPropertyPrompt.is-open #hvsPropertyDialog {
   animation: hvsGlassOpenBlur 2550ms cubic-bezier(.35,0,.18,1) both;
 }
@@ -4493,7 +4493,7 @@ body.cost-open #homeViewUI.is-ready #calculatorMenuWrapper .hvsGlass,
   #hvsSessionScreen.is-visible .hvsSystemCard,
   #hvsLayoutRoomPrompt.is-open #hvsLayoutRoomDialog,
   #hvsDaylightOffer.is-open #hvsDaylightOfferDialog,
-#hvsFridgeOffer.is-open #hvsFridgeOfferDialog,
+:is(#hvsFridgeOffer, #hvsCompactOffer).is-open :is(#hvsFridgeOfferDialog, #hvsCompactOfferDialog),
   #hvsPropertyPrompt.is-open #hvsPropertyDialog {
     animation-duration: 120ms;
   }
@@ -9688,8 +9688,10 @@ function hvsRenderCost(){
     hvsById('costFooterLabel').hidden=hvsIsAdmin();
     if(!hvsIsAdmin())hvsClosePriceEditor();
 }
-window.homeViewSaveFridgeChoice=(type,amount)=>{
-    hvsCurrentProfile().settings.FridgeChoice=type;
+window.homeViewSaveFridgeChoice=(type,amount,layout)=>{
+    const settings=hvsCurrentProfile().settings;
+    settings.FridgeChoice=type;
+    if(type==='04' && ['wine-racks','cupboards-left','cupboards-right'].includes(layout)) settings.FridgeLayout=layout;
     return hvsSetChangedCost('Fridge Cost',amount);
 };
 function hvsSetChangedCost(id,amount){
@@ -10950,6 +10952,7 @@ window.addEventListener('resize',hvsUpdateHowToScale);
 // Pre-Lux streaming baseline, October 30; current buyer features retained.
 const HVS_REQUESTED_MAX_FPS = 30; // Live target; 24 FPS request was not effective in cloud testing.
 const dev_mode = false; // true=local Epic Pixel Streaming, false=Arcware
+const HVS_LOCAL_GPU_CRASH_SAFE_MODE = false;
 const dev_mobile_mode = false; // true=connect local stream by this page's LAN IP (phone testing); false=127.0.0.1 (PC testing)
 // Mobile mode only changes the local signalling URL. Live Arcware mode is unchanged.
 // Live Server and phone must use the PC's LAN address (e.g. http://192.168.0.53:5501/index.html).
@@ -11219,14 +11222,17 @@ let unrealIsReadyForResolution = false;
 let lastSentViewportResolution = '';
 let viewportSyncTimer = null;
 let viewportRetryTimers = [];
-// Mobile transport repair only: no desktop tiers or automatic reconnects.
+// Native command transport shared by cloud desktop and mobile; no automatic reconnects.
 let hvsMobileCommandTransport='not sent';
 let hvsMobileRequestedSize='not sent';
-let hvsMobileResizeKey='';
 let hvsMobileResizeAttempts=0;
 let hvsMobileRateSentKbps=null;
 let hvsMobileRateSendOk=false;
 let hvsMobileLastAttemptAt=0;
+// HVS 2026-12-10: one explicit native resize owner for cloud desktop + mobile.
+let hvsResizeState={key:'',attempts:0,lastAt:0,transport:'not sent',reason:'',lastResult:null};
+let hvsResizeVerifyTimer=null;
+const HVS_RESIZE_VERIFY_MS=1700;
 function hvsMobileRtcPeer(){
   for(const stream of [window.homeViewArcwareAudioStream,localStream,application?.stream,application]){
     const peer=stream?.webRtcController?.peerConnectionController?.peerConnection;
@@ -11265,15 +11271,13 @@ function getStreamingViewportResolution() {
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   let width = Math.round(cssWidth * dpr);
   let height = Math.round(cssHeight * dpr);
-  // Mobile resolution test: cap the LONGEST render edge at 1440 physical pixels.
-  // Preserve the browser aspect ratio, and never upscale a smaller viewport.
-  // No bitrate, FPS, decoder, desktop, reconnection or session changes.
-  if (HVS_QUALITY_MOBILE) {
-    const factor = Math.min(1, 1440 / Math.max(width, height));
-    width = Math.max(2,2*Math.floor(width * factor/2));
-    height = Math.max(2,2*Math.floor(height * factor/2));
-  }
-  return {width:Math.max(1,width), height:Math.max(1,height)};
+  // Keep both dimensions within the configured Arcware 1920 x 1080 maximum.
+  // Preserve aspect ratio and retain the tested 1440 longest-edge mobile cap.
+  const factor=Math.min(1,1920/Math.max(1,width),1080/Math.max(1,height),
+    HVS_QUALITY_MOBILE?1440/Math.max(1,width,height):1);
+  width=Math.max(2,2*Math.floor(width*factor/2));
+  height=Math.max(2,2*Math.floor(height*factor/2));
+  return {width,height};
 }
 function hvsStreamAspectMismatched() {
   const video = document.querySelector('#video-container video');
@@ -11282,49 +11286,94 @@ function hvsStreamAspectMismatched() {
   if (!stage?.clientWidth || !stage?.clientHeight) return false;
   return Math.abs(video.videoWidth/video.videoHeight - stage.clientWidth/stage.clientHeight) > .025;
 }
-function sendViewportResolutionToUnreal(reason='viewport', force=false) {
-  if (screenshotRequestInFlight || screenshotBlob || document.hidden ||
-      !unrealIsReadyForResolution || !application) return;
-  const {width,height} = getStreamingViewportResolution();
-  const key = `${width}x${height}`;
-  if (!dev_mode && HVS_QUALITY_MOBILE) {
-    hvsMobileRequestedSize=key;
-    if(hvsMobileResizeKey!==key){hvsMobileResizeKey=key;hvsMobileResizeAttempts=0;}
-    const video=document.querySelector('#video-container video');
-    const matched=video?.videoWidth && Math.abs(video.videoWidth-width)<=2 && Math.abs(video.videoHeight-height)<=2;
-    if(key===lastSentViewportResolution && (matched || !force))return false;
-    // At most three startup attempts per geometry. A real rotation gets a new key.
-    if(hvsMobileResizeAttempts>=3)return false;
-    const sent=hvsSendMobileCommand({'Resolution.Width':width,'Resolution.Height':height});
-    if(sent){lastSentViewportResolution=key;hvsMobileResizeAttempts++;}
-    return sent;
-  }
-  if (!force && key === lastSentViewportResolution) return;
-  const command = `r.SetRes ${key}w`;
-  if (sendUnreal({console:true, Command:command})) {
-    lastSentViewportResolution = key;
-    console.info(`[STREAM] ${reason}: ${command}`);
-  }
+function hvsResizeBlocked(){
+  return HVS_LOCAL_GPU_CRASH_SAFE_MODE || dev_mode || !levelReady || !application ||
+    document.hidden || screenshotRequestInFlight || Boolean(screenshotBlob) ||
+    window.homeViewSessionIntentional || homeViewTeardownStarted ||
+    document.activeElement?.matches?.('input:not([type=range]),textarea,select') ||
+    window.homeViewStableViewportStatus?.()?.editing;
 }
-// LUX-style one-shot layout refresh. A fresh Pixel Streaming connection can
-// start with a 16:9 *decoded track* despite the phone already being landscape.
-// r.SetRes alone does not necessarily make the browser player's viewport
-// observer remeasure. A real rotation does both; replay its resize notification
-// only on INITIAL connection, and only if the decoded aspect still disagrees.
+function hvsResizeHasMismatch(width,height){
+  const video=document.querySelector('#video-container video');
+  if(!video?.videoWidth || !video?.videoHeight)return null;
+  // A lower decoded resolution with the right aspect ratio is valid under WebRTC adaptation.
+  const ratioWrong=hvsStreamAspectMismatched();
+  const aboveCap=video.videoWidth>width+2 || video.videoHeight>height+2;
+  return ratioWrong || aboveCap;
+}
+function sendViewportResolutionToUnreal(reason='viewport', force=false) {
+  if(hvsResizeBlocked())return false;
+  const {width,height}=getStreamingViewportResolution();
+  const key=`${width}x${height}`;
+  if(hvsResizeState.key!==key){
+    clearTimeout(hvsResizeVerifyTimer);
+    hvsResizeState={key,attempts:0,lastAt:0,transport:'not sent',reason:'',lastResult:null};
+  }
+  hvsMobileRequestedSize=key;
+  const state=hvsResizeState;
+  const mismatch=hvsResizeHasMismatch(width,height);
+  if(state.attempts && (mismatch===false || !force))return false;
+  if(state.attempts>=3 || (state.attempts && Date.now()-state.lastAt<HVS_RESIZE_VERIFY_MS))return false;
+  // No repeated resize while the video is absent; wait for the next real frame/layout event.
+  if(state.attempts && mismatch===null)return false;
+  state.attempts++;
+  state.lastAt=Date.now();
+  state.reason=reason;
+  let sent=false;
+  if(state.attempts<=2){
+    sent=hvsSendMobileCommand({'Resolution.Width':width,'Resolution.Height':height});
+    state.transport=hvsMobileCommandTransport;
+  }else{
+    // Only after two native attempts and a measured mismatch. Retain the established Blueprint fallback.
+    state.transport='Blueprint UIInteraction r.SetRes';
+    sent=sendUnreal({console:true,Command:`r.SetRes ${key}w`});
+  }
+  state.lastResult=sent;
+  hvsMobileResizeAttempts=state.attempts;
+  if(sent)lastSentViewportResolution=key;
+  console.info('[HVS RESIZE]',{reason,key,attempt:state.attempts,transport:state.transport,sent});
+  clearTimeout(hvsResizeVerifyTimer);
+  hvsResizeVerifyTimer=setTimeout(()=>{
+    if(state!==hvsResizeState || hvsResizeBlocked())return;
+    const current=getStreamingViewportResolution();
+    if(`${current.width}x${current.height}`!==key)return;
+    const result=hvsResizeHasMismatch(width,height);
+    if(result===true && state.attempts<3)sendViewportResolutionToUnreal('decoded resolution verification',true);
+    else if(result===true)console.warn('[HVS RESIZE] Still mismatched after bounded attempts:',window.homeViewResolutionStatus());
+  },HVS_RESIZE_VERIFY_MS+50);
+  return sent;
+}
+window.homeViewResolutionStatus=()=>{
+  const stage=document.getElementById('video-container');
+  const video=stage?.querySelector('video');
+  const target=getStreamingViewportResolution();
+  const rect=video?.getBoundingClientRect();
+  return {mode:dev_mode?'LOCAL':'ARCWARE',crashSafe:HVS_LOCAL_GPU_CRASH_SAFE_MODE,
+    levelReady,unrealReadySignal:unrealIsReadyForResolution,
+    stage:{width:stage?.clientWidth,height:stage?.clientHeight},target,
+    decoded:{width:video?.videoWidth||0,height:video?.videoHeight||0},
+    videoElement:{width:rect?.width,height:rect?.height,fit:video?getComputedStyle(video).objectFit:null},
+    aspectMatched:video?.videoWidth?!hvsStreamAspectMismatched():null,
+    resize:{...hvsResizeState}};
+};
+// Explicit diagnostic retry only: no automatic reconnect and no local resize.
+window.homeViewRetryResolution=()=>{
+  if(hvsResizeBlocked())return false;
+  clearTimeout(hvsResizeVerifyTimer);
+  hvsResizeState={key:'',attempts:0,lastAt:0,transport:'not sent',reason:'',lastResult:null};
+  return sendViewportResolutionToUnreal('manual diagnostic retry',true);
+};
+// No synthetic browser resize events: native commands own cloud resolution.
 let hvsInitialPlayerFitToken=0;
 function hvsRefreshInitialPlayerFit(){
+  if(HVS_LOCAL_GPU_CRASH_SAFE_MODE)return;
   const token=++hvsInitialPlayerFitToken;
   [240,1000,2100].forEach(delay=>setTimeout(()=>{
-    if(token!==hvsInitialPlayerFitToken || !levelReady || document.hidden ||
-       screenshotRequestInFlight || screenshotBlob || window.homeViewSessionIntentional) return;
+    if(token!==hvsInitialPlayerFitToken || hvsResizeBlocked())return;
     const playback=document.querySelector('#video-container video');
-    // No decoded video dimensions yet: repeated r.SetRes and resize events
-    // cannot fix the stream and may burden Unreal while it is starting.
-    if(!playback?.videoWidth || !playback?.videoHeight || !hvsStreamAspectMismatched())return;
-    window.dispatchEvent(new Event('resize'));
-    // Epic and Arcware may listen to VisualViewport rather than window resize.
-    try {window.visualViewport?.dispatchEvent(new Event('resize'));}catch(_){}
-    sendViewportResolutionToUnreal('first video player layout refresh',true);
+    if(!playback?.videoWidth || !playback?.videoHeight)return;
+    if(hvsStreamAspectMismatched() || !hvsResizeState.attempts)
+      sendViewportResolutionToUnreal('initial decoded video layout',true);
   },delay));
 }
 function queueViewportResolutionSync(reason='resize', delay=250, force=false) {
@@ -12278,9 +12327,10 @@ function hvsStartStartupRescue(){
 function revealHomeView() {
   if(levelReady)return;
   levelReady=true;
-  if(!dev_mode && HVS_QUALITY_MOBILE){
-    hvsEnsureMobileStartupSettings();
-    sendViewportResolutionToUnreal('prepare mobile before reveal',true);
+  if(!dev_mode){
+    if(HVS_QUALITY_MOBILE)hvsEnsureMobileStartupSettings();
+    sendViewportResolutionToUnreal('prepare cloud viewport before reveal',true);
+    hvsRefreshInitialPlayerFit();
   }
   // Unreal's ready signal is NOT evidence of a visible WebRTC picture.
   // Keep the existing animated loader until the decoded scene is available.
@@ -12788,13 +12838,13 @@ async function initialiseEpicLocalPlayer() {
 
   mobileDevStatus('Epic libraries ready; creating stream player');
   const config = new Config({
-    useUrlParams:true,
+    useUrlParams:false,
     initialSettings: {
       ss:DEV_SIGNAL_URL,
       AutoConnect:false, // Register the response listener before connecting.
       AutoPlayVideo:true,
       StartVideoMuted:true,
-      MatchViewportRes:true,
+      MatchViewportRes:!HVS_LOCAL_GPU_CRASH_SAFE_MODE,
       WebRTCFPS:HVS_REQUESTED_MAX_FPS,
       HoveringMouse:true,
       FakeMouseWithTouches:true,
@@ -13227,7 +13277,7 @@ if (dev_mode) {
       { shareId:SHARE_ID },
       { initialSettings:{ AutoConnect:true, AutoPlayVideo:true,
           WebRTCFPS:HVS_REQUESTED_MAX_FPS,
-          ...(HVS_QUALITY_MOBILE?{MatchViewportRes:false}:{}),
+          MatchViewportRes:false, // Custom native resolution controller owns desktop and mobile.
           WebRTCMaxBitrate:HVS_QUALITY_LEVELS[hvsQualityIndex],
           WebRTCMinBitrate:0,
           // LUX uses StartVideoMuted:true. Make mobile equally autoplay-safe
@@ -15236,7 +15286,8 @@ window.addEventListener('keyup',event=>{
   #hvsFridgePanel {
     position: absolute; left: max(16px, env(safe-area-inset-left));
     bottom: max(16px, env(safe-area-inset-bottom));
-    width: min(420px, calc(100% - max(32px, calc(env(safe-area-inset-left) + env(safe-area-inset-right) + 16px))));
+    width: min(520px, calc(100% - max(32px, calc(env(safe-area-inset-left) + env(safe-area-inset-right) + 16px))));
+    container-type: inline-size;
     max-height: 54svh; overflow: auto; box-sizing: border-box; pointer-events: auto;
     color: white; font-family: "HomeView Myriad", Arial, sans-serif;
     padding: 17px; border-radius: 22px; border: 1px solid rgba(255,255,255,.23);
@@ -15250,10 +15301,34 @@ window.addEventListener('keyup',event=>{
   }
   #hvsFridgePanel h2 { font-size: 17px; margin: 0 0 11px; }
   .hvsFridgeModels, .hvsFridgeActions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hvsFridgeModels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hvsFridgeActions { margin-top: 10px; }
+  #hvsCompactLayoutSlot {
+    --hvs-storage-motion: 960ms cubic-bezier(.78, 0, .22, 1);
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows var(--hvs-storage-motion);
+  }
+  #hvsCompactLayoutSlot.is-visible { grid-template-rows: 1fr; }
+  #hvsCompactLayoutSlot > div { min-height: 0; overflow: hidden; }
+  #hvsFridgePanel #hvsCompactLayoutChange {
+    margin-top: 8px; opacity: 0; transform: scale(.68); transform-origin: center;
+    transition: opacity var(--hvs-storage-motion), transform var(--hvs-storage-motion);
+  }
+  #hvsCompactLayoutSlot.is-visible #hvsCompactLayoutChange { opacity: 1; transform: scale(1); }
+  #hvsCompactLayoutChange:focus-visible { outline-offset: -4px !important; }
+  @media (prefers-reduced-motion: reduce) {
+    #hvsCompactLayoutSlot, #hvsFridgePanel #hvsCompactLayoutChange { transition: none; }
+  }
+  #hvsCompactOffer { z-index: 15010; }
+  #hvsCompactOffer .layoutChoiceButton { min-height: 48px; }
+  #hvsCompactOffer [hidden] { display: none; }
+  @container (max-width: 355px) { .hvsFridgeModels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   #hvsFridgePanel .layoutChoiceButton {
     width: 100%; min-height: 44px; height: auto; padding: 8px 5px; font-size: 11px;
     line-height: 1.15; white-space: normal; overflow-wrap: break-word;
+  }
+  #hvsFridgePanel .hvsFridgeModels .layoutChoiceButton {
+    padding-inline: 10px; white-space: nowrap; overflow-wrap: normal;
   }
   .hvsFridgeModels .layoutChoiceButton span { display: block; margin-top: 4px; font-weight: 400; }
   #hvsFridgePanel .layoutChoiceButton:disabled { cursor: default; opacity: .65; }
@@ -15271,7 +15346,7 @@ window.addEventListener('keyup',event=>{
   :is(#hvsFridgeInspection, #hvsFridgeReopen, #hvsFridgeRefresh, #hvsFridgeOfferStatus)[hidden] { display: none; }
   body.hvs-fridge-active :is(#homeViewUI, #hvsGameSoundButton) { visibility: hidden !important; }
   @media (max-height: 540px) and (min-aspect-ratio: 3/2) {
-    #hvsFridgePanel { width: min(345px, 48vw); padding: 12px; bottom: 10px; max-height: 84svh; }
+    #hvsFridgePanel { width: min(445px, 56vw); padding: 12px; bottom: 10px; max-height: 84svh; }
     #hvsFridgePanel h2 { font-size: 14px; margin-bottom: 8px; }
     #hvsFridgePanel .layoutChoiceButton { min-height: 40px; }
   }
@@ -15283,7 +15358,7 @@ window.addEventListener('keyup',event=>{
       <h2 id="hvsFridgeOfferTitle" class="layoutOfferTitle">FIND YOUR PERFECT FRIDGE</h2>
       <button id="hvsFridgeOfferClose" type="button" aria-label="Dismiss fridge invitation">×</button>
     </div>
-    <p id="hvsFridgeOfferDescription" class="layoutOfferDescription">Would you like to explore three fridge options for your kitchen?</p>
+    <p id="hvsFridgeOfferDescription" class="layoutOfferDescription">Explore four fridge options and find the right fit for your kitchen.</p>
     <div class="layoutOfferButtons">
       <button id="hvsFridgeStart" class="layoutChoiceButton is-selected" type="button">EXPLORE FRIDGES</button>
     </div>
@@ -15296,6 +15371,7 @@ window.addEventListener('keyup',event=>{
   <div id="hvsFridgePanel">
     <h2 id="hvsFridgePanelTitle" class="layoutOfferTitle">FRIDGE OPTIONS</h2>
     <div class="hvsFridgeModels" role="group" aria-label="Choose a fridge">
+      <button data-fridge-type="04" class="layoutChoiceButton" type="button">COMPACT<span></span></button>
       <button data-fridge-type="01" class="layoutChoiceButton" type="button">ESSENTIAL<span></span></button>
       <button data-fridge-type="02" class="layoutChoiceButton" type="button">GALLERY<span></span></button>
       <button data-fridge-type="03" class="layoutChoiceButton" type="button">SIGNATURE<span></span></button>
@@ -15305,14 +15381,39 @@ window.addEventListener('keyup',event=>{
       <button id="hvsFridgeFreezer" class="layoutChoiceButton" type="button">FREEZER</button>
       <button id="hvsFridgeExit" class="layoutChoiceButton" type="button">EXIT VIEW</button>
     </div>
+    <div id="hvsCompactLayoutSlot" aria-hidden="true" inert>
+      <div><button id="hvsCompactLayoutChange" class="layoutChoiceButton" type="button">CHANGE STORAGE LAYOUT</button></div>
+    </div>
     <button id="hvsFridgeRefresh" class="layoutChoiceButton" type="button" hidden>RECONNECT PREVIEW</button>
     <p id="hvsFridgeStatus" role="status"></p>
   </div>
 </section>
 
+<div id="hvsCompactOffer" aria-hidden="true" inert>
+  <section id="hvsCompactOfferDialog" role="dialog" aria-modal="true"
+           aria-labelledby="hvsCompactOfferTitle" aria-describedby="hvsCompactOfferDescription">
+    <div class="hvsLayoutOfferHeader">
+      <h2 id="hvsCompactOfferTitle" class="layoutOfferTitle">MAKE ROOM FOR STORAGE</h2>
+      <button id="hvsCompactOfferClose" type="button" aria-label="Cancel storage layout selection">×</button>
+    </div>
+    <p id="hvsCompactOfferDescription" class="layoutOfferDescription"></p>
+    <div id="hvsCompactStorageChoices" class="layoutOfferButtons">
+      <button data-compact-layout="wine-racks" class="layoutChoiceButton" type="button">WINE RACKS ON BOTH SIDES</button>
+      <button id="hvsCompactChooseCupboards" class="layoutChoiceButton" type="button">TALL CUPBOARD</button>
+    </div>
+    <div id="hvsCompactSideChoices" class="layoutOfferButtons" hidden>
+      <button data-compact-layout="cupboards-left" class="layoutChoiceButton" type="button">CUPBOARD ON LEFT</button>
+      <button data-compact-layout="cupboards-right" class="layoutChoiceButton" type="button">CUPBOARD ON RIGHT</button>
+    </div>
+    <button id="hvsCompactOfferBack" class="layoutOfferDismiss" type="button">CANCEL</button>
+    <p id="hvsCompactOfferStatus" class="layoutOfferDescription" role="status" hidden></p>
+  </section>
+</div>
+
 <script id="hvs-fridge-controller">
 (() => {
   const models = {
+    '04': { name: 'Compact', price: 1099 },
     '01': { name: 'Essential', price: 1799 },
     '02': { name: 'Gallery', price: 2899 },
     '03': { name: 'Signature', price: 4699 }
@@ -15329,11 +15430,24 @@ window.addEventListener('keyup',event=>{
   const modelButtons = Array.from(panel.querySelectorAll('[data-fridge-type]'));
   const status = byId('hvsFridgeStatus');
   const offerStatus = byId('hvsFridgeOfferStatus');
+  const compactOffer = byId('hvsCompactOffer');
+  const compactTitle = byId('hvsCompactOfferTitle');
+  const compactDescription = byId('hvsCompactOfferDescription');
+  const compactStatus = byId('hvsCompactOfferStatus');
+  const compactStorage = byId('hvsCompactStorageChoices');
+  const compactSides = byId('hvsCompactSideChoices');
+  const compactBack = byId('hvsCompactOfferBack');
+  const changeLayout = byId('hvsCompactLayoutChange');
+  const layoutSlot = byId('hvsCompactLayoutSlot');
+  const compactLayouts = new Set(['wine-racks', 'cupboards-left', 'cupboards-right']);
   const cad = new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
 
   let phase = 'idle';
   let type = '02';
   let section = 'closed';
+  let layout = null;
+  let compactStep = '';
+  let compactTrigger = null;
   let near = false;
   let wantsOffer = false;
   let busy = false;
@@ -15348,7 +15462,11 @@ window.addEventListener('keyup',event=>{
   modelButtons.forEach(button => {
     const model = models[button.dataset.fridgeType];
     button.querySelector('span').textContent = cad.format(model.price);
-    button.addEventListener('click', () => send('fridge-' + button.dataset.fridgeType, 'select'));
+    button.addEventListener('click', () => {
+      const choice = button.dataset.fridgeType;
+      if (choice === '04') showCompactOffer(button);
+      else send('fridge-' + choice, 'select');
+    });
   });
 
   function canShow() {
@@ -15361,6 +15479,51 @@ window.addEventListener('keyup',event=>{
     offer.classList.toggle('is-open', show);
     offer.setAttribute('aria-hidden', String(!show));
     offer.inert = !show;
+  }
+
+  function showCompactOffer(trigger) {
+    if (busy || pending || needsRefresh || phase !== 'active') return;
+    compactTrigger = trigger;
+    message = '';
+    setCompactStep('storage');
+  }
+
+  function setCompactStep(step) {
+    compactStep = step;
+    render();
+    if (step) {
+      const choices = step === 'side' ? compactSides : compactStorage;
+      (choices.querySelector('.is-selected') || choices.querySelector('button'))?.focus({ preventScroll: true });
+    }
+  }
+
+  function closeCompactOffer() {
+    setCompactStep('');
+    if (!compactTrigger?.disabled) compactTrigger?.focus({ preventScroll: true });
+    compactTrigger = null;
+  }
+
+  function renderCompactOffer() {
+    if (phase !== 'active') compactStep = '';
+    const show = Boolean(compactStep);
+    const choosingSide = compactStep === 'side';
+    compactOffer.classList.toggle('is-open', show);
+    compactOffer.setAttribute('aria-hidden', String(!show));
+    compactOffer.inert = !show;
+    panel.inert = show;
+    compactStorage.hidden = choosingSide;
+    compactSides.hidden = !choosingSide;
+    compactBack.textContent = choosingSide ? 'BACK' : 'CANCEL';
+    compactTitle.textContent = choosingSide ? 'WHERE SHOULD THE CUPBOARD GO?' : 'MAKE ROOM FOR STORAGE';
+    compactDescription.textContent = choosingSide
+      ? 'Choose a side for the cupboard. The fridge will move to the other side.'
+      : 'Keep the fridge centered with wine racks on both sides, or use the extra space for a tall cupboard.';
+    compactStatus.textContent = show ? message : '';
+    compactStatus.hidden = !compactStatus.textContent;
+    compactOffer.querySelectorAll('[data-compact-layout]').forEach(button => {
+      button.classList.toggle('is-selected', button.dataset.compactLayout === layout);
+    });
+    byId('hvsCompactChooseCupboards').classList.toggle('is-selected', layout?.startsWith('cupboards-') === true);
   }
 
   function render() {
@@ -15386,6 +15549,12 @@ window.addEventListener('keyup',event=>{
     top.classList.toggle('is-selected', section === 'top');
     freezer.classList.toggle('is-selected', section === 'freezer');
     exit.disabled = disabled;
+    const showLayout = type === '04';
+    layoutSlot.classList.toggle('is-visible', showLayout);
+    layoutSlot.inert = !showLayout;
+    layoutSlot.setAttribute('aria-hidden', String(!showLayout));
+    changeLayout.disabled = disabled || !showLayout;
+    renderCompactOffer();
     refresh.hidden = !needsRefresh;
     if (inspecting) {
       status.textContent = message || (phase === 'entering' ? 'Opening fridge preview…'
@@ -15404,7 +15573,7 @@ window.addEventListener('keyup',event=>{
 
   function saveChoice(id) {
     const model = models[id];
-    if (model) window.homeViewSaveFridgeChoice?.(id, model.price);
+    if (model) window.homeViewSaveFridgeChoice?.(id, model.price, id === '04' ? layout : null);
   }
 
   function refreshState() {
@@ -15414,21 +15583,23 @@ window.addEventListener('keyup',event=>{
     }
   }
 
-  function send(key, action, restore = false) {
-    if (pending || busy || needsRefresh) return;
-    if ((action === 'start' && (phase !== 'idle' || !near)) || (action !== 'start' && phase !== 'active')) return;
+  function send(key, action, restore = false, requestedLayout = null) {
+    if (pending || busy || needsRefresh) return false;
+    if ((action === 'start' && (phase !== 'idle' || !near)) || (action !== 'start' && phase !== 'active')) return false;
     const requestId = 'fridge-' + Date.now() + '-' + ++sequence;
-    pending = { requestId, action, type: key.slice(-2), restore, previousPhase: phase, requestedStatus: false };
+    pending = { requestId, action, type: key.slice(-2), layout: requestedLayout, restore, previousPhase: phase, requestedStatus: false };
     message = '';
     if (action === 'start') phase = 'entering';
     if (action === 'exit') phase = 'exiting';
 
-    if (window.homeViewSend?.({ [key]: action, requestId }) !== true) {
+    const command = { [key]: action, requestId };
+    if (requestedLayout) command.layout = requestedLayout;
+    if (window.homeViewSend?.(command) !== true) {
       phase = pending.previousPhase;
       clearPending();
       message = 'The preview is waiting for the game connection. Please try again.';
       render();
-      return;
+      return false;
     }
     timer = setTimeout(() => {
       if (!pending) return;
@@ -15444,6 +15615,7 @@ window.addEventListener('keyup',event=>{
       }, 4000);
     }, 5000);
     render();
+    return true;
   }
 
   function dismissOffer() {
@@ -15466,9 +15638,29 @@ window.addEventListener('keyup',event=>{
   freezer.addEventListener('click', () => send('fridge-' + type, 'open-freezer'));
   exit.addEventListener('click', () => send('fridge', 'exit'));
   refresh.addEventListener('click', refreshState);
+  changeLayout.addEventListener('click', () => showCompactOffer(changeLayout));
+  byId('hvsCompactChooseCupboards').addEventListener('click', () => setCompactStep('side'));
+  byId('hvsCompactOfferClose').addEventListener('click', closeCompactOffer);
+  compactBack.addEventListener('click', () => {
+    if (compactStep === 'side') setCompactStep('storage');
+    else closeCompactOffer();
+  });
+  compactOffer.querySelectorAll('[data-compact-layout]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (send('fridge-04', 'select', false, button.dataset.compactLayout)) closeCompactOffer();
+    });
+  });
+  compactOffer.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const buttons = Array.from(compactOffer.querySelectorAll('button')).filter(button => button.getClientRects().length);
+    if (!buttons.length) return;
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
 
   window.homeViewReceiveFridge = data => {
-    const key = ['fridge', 'fridge-01', 'fridge-02', 'fridge-03'].find(name => Object.hasOwn(data, name));
+    const key = ['fridge', 'fridge-01', 'fridge-02', 'fridge-03', 'fridge-04'].find(name => Object.hasOwn(data, name));
     if (!key) return false;
     const event = data[key];
     if (event === 'options' || event === 'out-of-range') {
@@ -15482,6 +15674,7 @@ window.addEventListener('keyup',event=>{
     if (!['ready', 'exited', 'state', 'error', 'selected', 'open-top', 'open-freezer'].includes(event)) return true;
 
     if (models[data.type]) type = data.type;
+    layout = type === '04' && compactLayouts.has(data.layout) ? data.layout : null;
     if (['closed', 'top', 'freezer'].includes(data.section)) section = data.section;
     if (typeof data.near === 'boolean') {
       if (data.near && !near && phase === 'idle') wantsOffer = true;
@@ -15502,6 +15695,7 @@ window.addEventListener('keyup',event=>{
         message = '';
       }
       if (request.action === 'select' && type === request.type && !request.restore &&
+          (type !== '04' || request.layout === layout) &&
           (event === 'selected' || event === 'state')) saveChoice(type);
     } else if (event === 'state' && !busy) {
       needsRefresh = false;
@@ -15512,7 +15706,11 @@ window.addEventListener('keyup',event=>{
     render();
     if (event === 'ready' && matching) {
       const savedChoice = window.homeViewGetFinishChoice?.('FridgeChoice');
-      if (models[savedChoice] && savedChoice !== type) send('fridge-' + savedChoice, 'select', true);
+      const savedLayout = window.homeViewGetFinishChoice?.('FridgeLayout');
+      if (savedChoice === '04') {
+        if (!compactLayouts.has(savedLayout)) showCompactOffer(modelButtons.find(button => button.dataset.fridgeType === '04'));
+        else if (type !== savedChoice || layout !== savedLayout) send('fridge-04', 'select', true, savedLayout);
+      } else if (models[savedChoice] && savedChoice !== type) send('fridge-' + savedChoice, 'select', true);
     }
     return true;
   };
@@ -15526,6 +15724,9 @@ window.addEventListener('keyup',event=>{
     phase = 'idle';
     type = '02';
     section = 'closed';
+    layout = null;
+    compactStep = '';
+    compactTrigger = null;
     near = wantsOffer = busy = needsRefresh = false;
     message = '';
     render();
@@ -15550,7 +15751,8 @@ window.addEventListener('keyup',event=>{
 
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (offer.classList.contains('is-open')) dismissOffer();
+    if (compactStep) closeCompactOffer();
+    else if (offer.classList.contains('is-open')) dismissOffer();
     else if (phase === 'active' && !exit.disabled) send('fridge', 'exit');
     else return;
     event.preventDefault();
