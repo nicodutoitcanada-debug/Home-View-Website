@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-10-resize-fridge-live">
+<meta name="hvs-release" content="2026-12-13-basement-kitchen-finishes-live">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-12-10-resize-fridge-live';
+  window.homeViewRelease='2026-12-13-basement-kitchen-finishes-live';
 })();
 </script>
 
@@ -2860,6 +2860,12 @@ body.kitchen-finish-mode #homeViewUI.is-ready #kitchenFinishMenuWrapper {
     box-shadow:inset 0 2px 4px rgba(255,255,255,.85),inset 0 -2px 8px rgba(0,0,0,.07);
 }
 
+.hvsWhiteFinishSample.hvsBasementSample-navy {background:linear-gradient(142deg,#34485f,#253649 55%,#172636);border-color:#536579;box-shadow:inset 0 2px 4px #ffffff22;}
+.hvsWhiteFinishSample.hvsBasementSample-copper,.hvsWhiteFinishSample.hvsBasementSample-black {position:relative;background:linear-gradient(145deg,#e3e1db,#b9b8b3);border-color:#ffffff66;}
+.hvsBasementSample-copper::after,.hvsBasementSample-black::after {content:"";position:absolute;left:14%;right:14%;top:43%;height:14%;border-radius:5px;background:linear-gradient(#e7aa86,#b66a42 45%,#81452d);box-shadow:0 5px 5px #0005;}
+.hvsBasementSample-black::after {background:linear-gradient(#4b4c4d,#222325 45%,#101112);}
+#basementKitchenOverlay .hvsBasementFinishAction button:disabled {opacity:.42;cursor:not-allowed;filter:saturate(.45);}
+#basementKitchenOverlay .hvsBasementFinishAction:not(.hvsBasementNoKitchenChoice) {grid-column:1 / -1;}
 .hvsFinishPriceDetails {margin:12px 0;border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:11px;}
 .hvsFinishPriceDetails summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.03em;padding:5px;}
 .hvsFinishPriceGrid{margin-top:14px;display:grid;gap:7px;}
@@ -7198,13 +7204,15 @@ const EDIT_MENU_BUTTONS_BY_ROOM = Object.freeze({
     FloorsOnly:        ['CARPETS'],
     FloorsOnlyMainBed: ['FLOORING'],
     Outside:           ['CLADDING', 'LANDSCAPING', 'CHOOSE PROPERTY'],
-    Basement:          ['CHOOSE LAYOUT', 'BASEMENT KITCHEN', 'CHOOSE PROPERTY'],
+    Basement:          ['CHOOSE LAYOUT', 'BASEMENT KITCHEN', 'FLOORING', 'WALL COLOR', 'CHOOSE PROPERTY'],
+    BasementWashroom:  ['FLOOR TILES', 'WALL TILES'],
     OutsideFront:      ['FACADE 01', 'FACADE 02', 'FACADE 03', 'FACADE 04', 'CHOOSE PROPERTY', 'GARAGE DESIGN', 'COLORS']
 });
-const HVS_WASHROOM_ROOM_NAMES = new Set(['GroundWashroom','UpperWashroom','MainBedWashroom']);
+const HVS_WASHROOM_ROOM_NAMES = new Set(['GroundWashroom','UpperWashroom','MainBedWashroom','BasementWashroom']);
 function hvsPersonalizeOptionsForRoom(room) {
     const buttons=[...(EDIT_MENU_BUTTONS_BY_ROOM[room] || [])];
-    // All indoor rooms except washrooms can change the common wall colour.
+    if(room==='BasementWashroom')return buttons;
+    // All indoor rooms except washrooms and basement can change the common wall colour.
     // Outside keeps only cladding, landscaping and property selection.
     if(room && room!=='Outside' && room!=='OutsideFront' && room!=='Basement' && !HVS_WASHROOM_ROOM_NAMES.has(room)) {
         buttons.push('WALL COLOR');
@@ -7330,6 +7338,11 @@ profileMenuCloseButton.addEventListener('click',function(event){
 let personalizeCheckPending = false;
 let personalizeCheckProblem = false;
 let personalizeLastTrigger = null;
+// Basement trigger boxes are authoritative once Unreal reports either room.
+let hvsBasementTriggerRoom = null;
+function hvsIsBasementTriggerRoom(room) {
+    return room === 'Basement' || room === 'BasementWashroom';
+}
 let personalizeCheckStarted = 0;
 let personalizeLocationFloorTime = 0;
 let personalizeLocationPointTime = 0;
@@ -7360,7 +7373,7 @@ function renderEditMenu() {
     // upward after its entrance animation had already begun.
     let displayRoom = currentEditMenuRoom;
     if (personalizeCheckPending && hvsLocationSnapshotIsFresh()) {
-        displayRoom = hvsRoomFromMapPosition(liveMapPoint.x, liveMapPoint.y, liveMapPlayerFloor) || displayRoom;
+        displayRoom = hvsResolveLivePersonalizeRoom() || displayRoom;
     }
     const options = hvsPersonalizeOptionsForRoom(displayRoom);
     editOptionButtons.replaceChildren();
@@ -7400,11 +7413,13 @@ function renderEditMenu() {
         // During the brief verification window the buttons are shown only to
         // establish the correct panel geometry; they become interactive as soon
         // as the fresh room is confirmed.
-        const kitchenUnavailable=displayRoom==='Basement'&&option==='BASEMENT KITCHEN'&&
+        // All basement finish options require a finished layout.
+        const basementUnavailable=displayRoom==='Basement'&&
+          ['BASEMENT KITCHEN','FLOORING','WALL COLOR'].includes(option)&&
           window.homeViewBasementKitchenEnabled?.()!==true;
-        button.disabled = personalizeCheckPending || kitchenUnavailable;
-        button.classList.toggle('hvsBasementUnavailable',kitchenUnavailable);
-        button.setAttribute('aria-disabled',String(kitchenUnavailable));
+        button.disabled = personalizeCheckPending || basementUnavailable;
+        button.classList.toggle('hvsBasementUnavailable',basementUnavailable);
+        button.setAttribute('aria-disabled',String(basementUnavailable));
         button.setAttribute('aria-busy', String(personalizeCheckPending));
         if(option==='LANDSCAPING' && displayRoom==='Outside'){
             const enabled=window.homeViewGetLandscaping?.()!=='off';
@@ -7418,6 +7433,9 @@ function renderEditMenu() {
         button.classList.toggle('is-selected',active);
         button.setAttribute('aria-pressed',String(active));
         button.addEventListener('click', () => {
+            if(button.disabled || (currentEditMenuRoom==='Basement'&&
+                ['BASEMENT KITCHEN','FLOORING','WALL COLOR'].includes(option)&&
+                window.homeViewBasementKitchenEnabled?.()!==true))return;
             if(facadeChoice){
                 window.homeViewSelectFacade?.(facadeChoice.id);
                 renderEditMenu();
@@ -7462,8 +7480,12 @@ function renderEditMenu() {
                 }
                 return;
             }
+            if(currentEditMenuRoom==='Basement' && option==='FLOORING') {
+                openKitchenFinishMenu('basementFlooring','personalize');
+                return;
+            }
             if(option==='WALL COLOR') {
-                openKitchenFinishMenu('wallColor','personalize');
+                openKitchenFinishMenu(currentEditMenuRoom==='Basement'?'basementWallColor':'wallColor','personalize');
                 return;
             }
             if(option==='FEATURE WALL COLOR') {
@@ -7522,6 +7544,10 @@ function setEditMenuRoom(room) {
         window.homeViewShowPropertyOfferOnce?.();
         return;
     }
+    const normalizedRoom = typeof room === 'string' ? room.trim() : null;
+    const isBasementTrigger = hvsIsBasementTriggerRoom(normalizedRoom);
+    if (isBasementTrigger) hvsBasementTriggerRoom = normalizedRoom;
+    else if (normalizedRoom && Object.prototype.hasOwnProperty.call(EDIT_MENU_BUTTONS_BY_ROOM, normalizedRoom)) hvsBasementTriggerRoom = null;
     // A room trigger can be stale by the time the user clicks Personalize.
     // During an explicit location check, remember it for diagnostics only;
     // only the freshly confirmed X/Y + floor may choose the options.
@@ -7529,14 +7555,14 @@ function setEditMenuRoom(room) {
         personalizeLastTrigger = room.trim();
         hvsLatestZoneReceivedAt = Date.now();
     }
-    if (personalizeCheckPending) {
+    if (personalizeCheckPending && !isBasementTrigger) {
         // Preserve zone updates for diagnostics while a fresh XY+floor sample
         // determines the actual finish controls. No menu reset mid-check.
         return;
     }
     // A trailing trigger-box event can arrive just after the fresh location
     // check succeeded. Do not immediately close the newly verified menu.
-    if (document.body.classList.contains('profile-mode') &&
+    if (!isBasementTrigger && document.body.classList.contains('profile-mode') &&
         Date.now()-personalizeVerifiedAt < 1500) {
         console.info('[PERSONALIZE] Ignored late trigger after verified position:',room);
         return;
@@ -7544,7 +7570,7 @@ function setEditMenuRoom(room) {
     // ROOM_CHANGE_MAIN_MENU_RESET
     // Every EditMenuOptions event returns to the main menu, including repeated
     // messages for the SAME room. Do not skip the reset for duplicate values.
-    returnToMainMenuOnRoomChange();
+    returnToMainMenuOnRoomChange(normalizedRoom);
 
     // Unknown rooms show an empty state instead of options from the old room.
     if (typeof room !== 'string') {
@@ -7702,9 +7728,28 @@ window.homeViewKitchenDebug=()=>({
 const HVS_WASHROOM_ZONES_BY_ROOM=Object.freeze({
     GroundWashroom:Object.freeze({'CUPBOARD':'wgCup','COUNTER':'wgCounter','BACK SPLASH':'wgBack','FLOORING':'washTile'}),
     UpperWashroom:Object.freeze({'CUPBOARD':'wuCup','COUNTER':'wuCounter','BACK SPLASH':'wuBack','FLOORING':'washTile'}),
-    MainBedWashroom:Object.freeze({'CUPBOARD':'wmCup','COUNTER':'wmCounter','BACK SPLASH':'wmBack','FLOORING':'washTile'})
+    MainBedWashroom:Object.freeze({'CUPBOARD':'wmCup','COUNTER':'wmCounter','BACK SPLASH':'wmBack','FLOORING':'washTile'}),
+    BasementWashroom:Object.freeze({'FLOOR TILES':'bwFloor','WALL TILES':'bwWall'})
 });
+// Basement kitchen material zones are separate from upstairs and from each other.
+const HVS_BASEMENT_KITCHEN_FINISH_ZONES=Object.freeze({
+    "bk01_cupboards":Object.freeze({"key": "Basement_kitchen_01_cupboards", "title": "BASEMENT KITCHEN 01 CUPBOARDS", "default": "wood_04", "kitchen": "kitchen01", "category": "cupboards"}),
+    "bk01_counter":Object.freeze({"key": "Basement_kitchen_01_counter", "title": "BASEMENT KITCHEN 01 COUNTERTOPS", "default": "marble_04", "kitchen": "kitchen01", "category": "counter"}),
+    "bk01_wall-tile":Object.freeze({"key": "Basement_kitchen_01_wall-tile", "title": "BASEMENT KITCHEN 01 WALL TILES", "default": "tile_02", "kitchen": "kitchen01", "category": "wall-tile"}),
+    "bk01_fridge-cupboards":Object.freeze({"key": "Basement_kitchen_01_fridge-cupboards", "title": "BASEMENT KITCHEN 01 FRIDGE CUPBOARDS", "default": "white", "kitchen": "kitchen01", "category": "fridge-cupboards"}),
+    "bk01_cupboard-handle":Object.freeze({"key": "Basement_kitchen_01_cupboard-handle", "title": "BASEMENT KITCHEN 01 CUPBOARD HANDLES", "default": "black", "kitchen": "kitchen01", "category": "cupboard-handle"}),
+    "bk02_cupboards":Object.freeze({"key": "Basement_kitchen_02_cupboards", "title": "BASEMENT KITCHEN 02 CUPBOARDS", "default": "navy", "kitchen": "kitchen02", "category": "cupboards"}),
+    "bk02_counter":Object.freeze({"key": "Basement_kitchen_02_counter", "title": "BASEMENT KITCHEN 02 COUNTERTOPS", "default": "marble_04", "kitchen": "kitchen02", "category": "counter"}),
+    "bk02_wall-tile":Object.freeze({"key": "Basement_kitchen_02_wall-tile", "title": "BASEMENT KITCHEN 02 WALL TILES", "default": "tile_02", "kitchen": "kitchen02", "category": "wall-tile"}),
+    "bk02_fridge-cupboards":Object.freeze({"key": "Basement_kitchen_02_fridge-cupboards", "title": "BASEMENT KITCHEN 02 FRIDGE CUPBOARDS", "default": "white", "kitchen": "kitchen02", "category": "fridge-cupboards"}),
+    "bk02_cupboard-handle":Object.freeze({"key": "Basement_kitchen_02_cupboard-handle", "title": "BASEMENT KITCHEN 02 CUPBOARD HANDLES", "default": "copper", "kitchen": "kitchen02", "category": "cupboard-handle"}),
+ });
+function hvsBasementKitchenFinishAvailable(zone,settings){
+    const entry=HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone];
+    return !entry || (['finished','one_bedroom','two_bedroom'].includes(settings.BasementLayout) && settings.BasementKitchen===entry.kitchen);
+}
 const HVS_KITCHEN_ZONE_KEYS=Object.freeze({
+    ...Object.fromEntries(Object.entries(HVS_BASEMENT_KITCHEN_FINISH_ZONES).map(([z,v])=>[z,v.key])),
     '01':'Kitchen_finish_aboveStove',
     '02':'Kitchen_next_to_pantry',
     '03':'Kitchen_backsplash',
@@ -7727,15 +7772,20 @@ const HVS_KITCHEN_ZONE_KEYS=Object.freeze({
     wmCounter:'Washroom_MainBed_Counter',
     wmBack:'Washroom_MainBed_Backsplash',
     washTile:'Tiles',
+    bwFloor:'Washroom_basement_floortile',
+    bwWall:'Basement_washroom_wall-tile',
     railing:'Railing', // Staircase railing is a single finish across the model.
     cladding:'Cladding', // Outdoor cladding reuses the seven wood previews.
     wallColor:'wall_color',
+    basementFlooring:'Basement_flooring',
+    basementWallColor:'Basement_wall_color',
     wallFeatLiving:'wall_feat_living',
     wallFeatOffice:'wall_feat_office',
     wallFeatMainBed:'wall_feat_main_bed'
 });
 const HVS_KITCHEN_CUPBOARD_ZONES=Object.freeze(['01','02','04','06','07','09']);
 const HVS_KITCHEN_FINISH_TITLES=Object.freeze({
+    ...Object.fromEntries(Object.entries(HVS_BASEMENT_KITCHEN_FINISH_ZONES).map(([z,v])=>[z,v.title])),
     '01':'UPPER CUPBOARDS', '02':'OVEN TOWER', '03':'KITCHEN BACKSPLASH',
     '04':'LOWER CUPBOARDS', '05':'KITCHEN COUNTERTOPS',
     '06':'SIDE CUPBOARD', '07':'FRIDGE CUPBOARDS',
@@ -7745,9 +7795,13 @@ const HVS_KITCHEN_FINISH_TITLES=Object.freeze({
     wuCup:'UPPER WASHROOM CUPBOARDS',wuCounter:'UPPER WASHROOM COUNTER',wuBack:'UPPER WASHROOM BACKSPLASH',
     wmCup:'MAIN BED WASHROOM CUPBOARDS',wmCounter:'MAIN BED WASHROOM COUNTER',wmBack:'MAIN BED WASHROOM BACKSPLASH',
     washTile:'WASHROOM FLOOR TILES',
+    bwFloor:'BASEMENT WASHROOM FLOOR TILES',
+    bwWall:'BASEMENT WASHROOM WALL TILES',
     railing:'STAIRCASE RAILING FINISH',
     cladding:'EXTERIOR CLADDING FINISH',
     wallColor:'WALL COLOR',
+    basementFlooring:'BASEMENT FLOOR FINISH',
+    basementWallColor:'BASEMENT WALL COLOR',
     wallFeatLiving:'LIVING ROOM FEATURE WALL',
     wallFeatOffice:'OFFICE FEATURE WALL',
     wallFeatMainBed:'MAIN BEDROOM FEATURE WALL'
@@ -7758,6 +7812,21 @@ let kitchenFinishReturnTo='kitchen';
 const kitchenFinishOptions=document.getElementById('kitchenFinishOptions');
 function kitchenFinishChoices(zone){
     const options=[];
+    const basement=HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone];
+    if(basement){
+        switch(basement.category){
+            case 'cupboards': case 'fridge-cupboards':
+                return [{id:'white',file:null,label:'WHITE'},{id:'navy',file:null,label:'NAVY',sample:'navy'},
+                    ...kitchenFinishChoices('01').filter(x=>x.id!=='White').map(x=>({...x,id:x.id.toLowerCase()}))];
+            case 'counter': return kitchenFinishChoices('05');
+            case 'wall-tile': return [...kitchenFinishChoices('03')].sort((a,b)=>Number(b.id.startsWith('tile_'))-Number(a.id.startsWith('tile_')));
+            case 'cupboard-handle': return [{id:'copper',file:null,label:'COPPER',sample:'copper'},{id:'black',file:null,label:'BLACK',sample:'black'}];
+        }
+    }
+    if(zone==='basementFlooring')return kitchenFinishChoices('10');
+    if(zone==='basementWallColor')return kitchenFinishChoices('wallColor');
+    if(zone==='bwFloor')return kitchenFinishChoices('washTile');
+    if(zone==='bwWall')return kitchenFinishChoices('03');
     if(zone==='wallColor' || zone==='wallFeatLiving' || zone==='wallFeatOffice' || zone==='wallFeatMainBed'){
         const isWall=zone==='wallColor';
         const folder=isWall?'Wall Color':'Wall Feat Color';
@@ -7805,11 +7874,17 @@ function kitchenFinishHighlightSelected(){
 }
 function openKitchenFinishMenu(zone,returnTo='kitchen'){
     if(!Object.hasOwn(HVS_KITCHEN_ZONE_KEYS,zone))return;
+    if(['basementFlooring','basementWallColor'].includes(zone)&&
+        window.homeViewBasementKitchenEnabled?.()!==true)return;
+    if(!hvsBasementKitchenFinishAvailable(zone,hvsCurrentProfile().settings))return;
     kitchenFinishActiveZone=zone;
-    kitchenFinishReturnTo=returnTo==='personalize'?'personalize':'kitchen';
+    kitchenFinishReturnTo=['personalize','basementKitchen'].includes(returnTo)?returnTo:'kitchen';
     const choices=kitchenFinishChoices(zone);
     document.getElementById('kitchenFinishTitle').textContent=HVS_KITCHEN_FINISH_TITLES[zone];
     document.getElementById('kitchenFinishSubtitle').textContent=
+        HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone]?`Choose a finish for ${HVS_KITCHEN_FINISH_TITLES[zone].toLowerCase()}.`:
+        zone==='basementFlooring'?'Choose a laminate flooring finish.':
+        zone==='basementWallColor'?'Choose a wall color for the basement.':
         zone==='wallColor'?'Choose a wall color for all rooms except the washrooms.':
         zone==='wallFeatLiving'?'Choose the feature wall finish for the living area.':
         zone==='wallFeatOffice'?'Choose the feature wall finish for the office.':
@@ -7818,6 +7893,8 @@ function openKitchenFinishMenu(zone,returnTo='kitchen'){
         zone==='railing'?'Choose a wood finish for the staircase railing.':
         zone==='cladding'?'Choose the wood finish for exterior cladding.':
         zone==='washTile'?'This marble tile choice applies to the floors in ALL three washrooms.':
+        zone==='bwFloor'?'Choose a floor tile finish for the basement washroom.':
+        zone==='bwWall'?'Choose marble or tile for the basement washroom wall tiles.':
         ['wgCup','wuCup','wmCup'].includes(zone)?'Select a wood finish for these washroom cupboards.':
         ['wgCounter','wuCounter','wmCounter'].includes(zone)?'Choose a marble finish for the washroom countertop.':
         ['wgBack','wuBack','wmBack'].includes(zone)?'Choose marble or tile for the washroom backsplash.':
@@ -7842,12 +7919,16 @@ function openKitchenFinishMenu(zone,returnTo='kitchen'){
             thumb=document.createElement('img');thumb.src=item.file;
             thumb.alt=item.label;thumb.loading='lazy';thumb.decoding='async';
         }else{
-            thumb=document.createElement('div');thumb.setAttribute('role','img');thumb.setAttribute('aria-label','White cupboard finish sample');thumb.classList.add('hvsWhiteFinishSample');
+            thumb=document.createElement('div');thumb.setAttribute('role','img');thumb.setAttribute('aria-label',item.label+' finish sample');thumb.classList.add('hvsWhiteFinishSample');
+            if(item.sample)thumb.classList.add('hvsBasementSample-'+item.sample);
         }
         thumb.classList.add('kitchenFinishThumb');
         const label=document.createElement('span');label.className='kitchenFinishLabel';label.textContent=item.label;
         button.append(cost,thumb,label);
         button.addEventListener('click',()=>{
+            if(['basementFlooring','basementWallColor'].includes(zone)&&
+                window.homeViewBasementKitchenEnabled?.()!==true)return;
+            if(!hvsBasementKitchenFinishAvailable(zone,hvsCurrentProfile().settings))return;
             const backendKey=HVS_KITCHEN_ZONE_KEYS[zone];
             if(window.homeViewSaveFinishChoice?.(backendKey,item.id)){
                 window.homeViewSend?.({[backendKey]:item.id});
@@ -7868,6 +7949,7 @@ function closeKitchenFinishMenu(restoreSelector=true){
     kitchenFinishActiveZone=null;kitchenFinishReturnTo='kitchen';
     if(restoreSelector){
         if(returnTo==='personalize')openProfileMenu();
+        else if(returnTo==='basementKitchen')window.homeViewOpenBasementKitchenFinishes?.();
         else openKitchenSelectorMenu();
     }
 }
@@ -8048,6 +8130,7 @@ const HVS_WALL_FEATURE_REGIONS=Object.freeze({
         wallFeatMainBed:[[186,1315],[186,1477],[299,1478],[300,1820],[821,1819],[827,1351],[604,1351],[602,1314]]
     })
 });
+const HVS_BASEMENT_WASHROOM_REGION=Object.freeze([[576,1095],[839,1095],[839,1359],[576,1359]]);
 function hvsFeatureWallZoneForRoom(room) {
     if(!room||room==='Outside'||HVS_WASHROOM_ROOM_NAMES.has(room))return null;
     // A fresh verified player position was captured before showing Personalize.
@@ -8081,12 +8164,11 @@ function hvsIsAtFrontOfHouse(px,py){
            (py>=1940);
 }
 function hvsRoomFromMapPosition(x,y,floor) {
-    // The basement has one set of Personalize options throughout, regardless of XY.
-    // The WORLD camera height sets floor='basement' above, so no basement polygons are needed.
-    if(floor==='basement')return 'Basement';
-    if(!Number.isFinite(x)||!Number.isFinite(y)||!['ground','first'].includes(floor))return null;
+    if(!Number.isFinite(x)||!Number.isFinite(y)||!['ground','first','basement'].includes(floor))return null;
     const point=mapWorldToImage(x,y);
     const px=point.px,py=point.py;
+    // Basement washroom uses the supplied marked red area on the duplicate basement floor plan.
+    if(floor==='basement')return hvsPointInPolygon(px,py,HVS_BASEMENT_WASHROOM_REGION)?'BasementWashroom':'Basement';
     const p=HVS_PERSONALIZE_MARKED_POLYGONS[floor];
     // Keep existing rear-yard options; only front has facade styles.
     if(floor==='ground' && hvsIsAtFrontOfHouse(px,py))return 'OutsideFront';
@@ -8102,6 +8184,12 @@ function hvsRoomFromMapPosition(x,y,floor) {
     if(hvsPointInPolygon(px,py,p.blue))return 'MainBedWashroom';
     if(hvsPointInPolygon(px,py,p.green))return 'FloorsOnlyMainBed';
     return 'FloorsOnly';
+}
+// Keep the coordinate-based fallback until the first basement trigger arrives.
+// Live map tracking and every non-basement room still use their existing logic.
+function hvsResolveLivePersonalizeRoom() {
+    if (liveMapPlayerFloor === 'basement' && hvsBasementTriggerRoom) return hvsBasementTriggerRoom;
+    return liveMapPoint ? hvsRoomFromMapPosition(liveMapPoint.x,liveMapPoint.y,liveMapPlayerFloor) : null;
 }
 function hvsLocationSnapshotIsFresh(now=Date.now()) {
     return Boolean(liveMapPoint && liveMapPlayerFloor &&
@@ -8132,7 +8220,7 @@ function hvsCompletePersonalizeCheck(room) {
 function hvsTryConfirmPersonalize(newPositionSample=false) {
     if(!personalizeCheckPending || !document.body.classList.contains('profile-mode'))return;
     if(!hvsLocationSnapshotIsFresh())return;
-    const room=hvsRoomFromMapPosition(liveMapPoint.x,liveMapPoint.y,liveMapPlayerFloor);
+    const room=hvsResolveLivePersonalizeRoom();
     if(!room)return;
     // Two new agreeing XY samples avoid a brief teleport/doorway mismatch.
     // The first may be the cached position, if it arrived very recently.
@@ -8614,7 +8702,7 @@ function clearModes() {
 // main two-column menu. Future panels using *-mode work automatically;
 // future custom overlays can listen for 'homeview:menus-reset' as well.
 // ================================================================
-function returnToMainMenuOnRoomChange() {
+function returnToMainMenuOnRoomChange(room) {
     // Room triggers may continue firing while Unreal runs the cutscene.
     // Keep the latest room options, but do NOT destroy a user's open menus:
     // they must be restored exactly when the movie finishes.
@@ -8631,7 +8719,7 @@ function returnToMainMenuOnRoomChange() {
             }
         }
         document.dispatchEvent(new CustomEvent('homeview:menus-reset', {
-            detail: { reason: 'EditMenuOptions', preserveMode: 'teleport-mode' }
+            detail: { reason: 'EditMenuOptions', room, preserveMode: 'teleport-mode' }
         }));
         return;
     }
@@ -8647,7 +8735,7 @@ function returnToMainMenuOnRoomChange() {
     disengageSlider();
     clearModes(); // Includes walk-mode; main menu becomes visible again.
     document.dispatchEvent(new CustomEvent('homeview:menus-reset', {
-        detail: { reason: 'EditMenuOptions' }
+        detail: { reason: 'EditMenuOptions', room }
     }));
     releaseUiFocus();
 }
@@ -9271,7 +9359,10 @@ const HVS_DEFAULT_COSTS = Object.freeze([
 // Values below are CAD upgrades/credits relative to included finishes,
 // not material quotes. Marie can adjust them in the price editor.
 const HVS_DEFAULT_FINISH_SETTINGS=Object.freeze({
+    ...Object.fromEntries(Object.values(HVS_BASEMENT_KITCHEN_FINISH_ZONES).map(v=>[v.key,v.default])),
     Laminate_Flooring:'Wood_04', Carpet_finish:'02',
+    Basement_flooring:'Wood_04', Basement_wall_color:'03',
+    Washroom_basement_floortile:'marble_01', 'Basement_washroom_wall-tile':'tile_02',
     Kitchen_Top_glass:'glass', Kitchen_solid_inset:'inset',
     Kitchen_finish_aboveStove:'White', Kitchen_finish_bellowStove:'Wood_04',
     Kitchen_next_to_pantry:'White',Kitchen_next_to_fridge:'White',
@@ -9301,6 +9392,7 @@ const HVS_DEFAULT_FINISH_SETTINGS=Object.freeze({
     wall_color:'01',wall_feat_living:'01',wall_feat_office:'01',wall_feat_main_bed:'01'
 });
 const HVS_FINISH_ZONE_COST_ID=Object.freeze({
+    ...Object.fromEntries(Object.entries(HVS_BASEMENT_KITCHEN_FINISH_ZONES).map(([z,v])=>[z,v.title.replace(/\b\w+/g,w=>w[0]+w.slice(1).toLowerCase())+' Cost'])),
     '01':'Kitchen Finish 01 Cost','02':'Kitchen Finish 02 Cost',
     '03':'Kitchen Finish 03 Cost','04':'Kitchen Finish 04 Cost',
     '05':'Kitchen Finish 05 Cost','06':'Kitchen Finish 06 Cost',
@@ -9317,9 +9409,13 @@ const HVS_FINISH_ZONE_COST_ID=Object.freeze({
     wmCounter:'Washroom Counter Main Bed Finish Cost',
     wmBack:'Washroom Backsplash Main Bed Finish Cost',
     washTile:'Flooring Tiles',
+    bwFloor:'Basement Washroom Floor Tile Cost',
+    bwWall:'Basement Washroom Wall Tile Cost',
     railing:'Staircase Railing Finish Cost',
     cladding:'Exterior Cladding Finish Cost',
     wallColor:'Wall Color Finish Cost',
+    basementFlooring:'Basement Flooring Finish Cost',
+    basementWallColor:'Basement Wall Color Finish Cost',
     wallFeatLiving:'Living Feature Wall Finish Cost',
     wallFeatOffice:'Office Feature Wall Finish Cost',
     wallFeatMainBed:'Main Bedroom Feature Wall Finish Cost'
@@ -9341,6 +9437,9 @@ const HVS_DEFAULT_FINISH_PRICE_CATALOG=(()=>{
     woods('07',[180,280,430,580,770,960,1200]);
     woods('09',[120,200,320,450,630,800,1080]);
     woods('10',[0,160,220,0,450,700,1000]); // Wood_04 included
+    // Separate, admin-editable basement prices; match the existing demo flooring picker.
+    add('basementFlooring',Object.fromEntries([0,160,220,0,450,700,1000].map((price,i)=>[`Wood_${String(i+1).padStart(2,'0')}`,price])));
+    add('basementWallColor',{'01':0,'02':0,'03':0,'04':0,'05':0,'06':0});
     // tile_02 is the included Unreal kitchen backsplash default, not an upgrade.
     add('03',{marble_01:650,marble_02:875,marble_03:1100,marble_04:1400,marble_05:1750,tile_01:0,tile_02:0});
     add('05',{marble_01:0,marble_02:250,marble_03:560,marble_04:0,marble_05:1250});
@@ -9360,6 +9459,8 @@ const HVS_DEFAULT_FINISH_PRICE_CATALOG=(()=>{
     const washBacksplashes={marble_01:260,marble_02:385,marble_03:510,marble_04:690,marble_05:850,tile_01:0,tile_02:160};
     for(const zone of ['wgBack','wuBack','wmBack'])add(zone,washBacksplashes);
     add('washTile',{marble_01:0,marble_02:550,marble_03:780,marble_04:1100,marble_05:1475});
+    add('bwFloor',{marble_01:0,marble_02:550,marble_03:780,marble_04:1100,marble_05:1475});
+    add('bwWall',{marble_01:650,marble_02:875,marble_03:1100,marble_04:1400,marble_05:1750,tile_01:0,tile_02:0});
     // Illustrative CAD railing upgrade prices; wood_04 is the included demo finish.
     add('railing',{wood_01:0,wood_02:160,wood_03:280,wood_04:0,wood_05:440,wood_06:720,wood_07:1050});
     // CLADDING — illustrative CAD upgrades over the included wood_04 finish.
@@ -9384,6 +9485,18 @@ const HVS_DEFAULT_FINISH_PRICE_CATALOG=(()=>{
     for(const zone of ['wallColor','wallFeatLiving','wallFeatOffice','wallFeatMainBed']){
         const count=zone==='wallColor'?6:12;
         add(zone,Object.fromEntries(Array.from({length:count},(_,index)=>[String(index+1).padStart(2,'0'),0])));
+    }
+    // Illustrative CAD upgrade amounts for compact basement kitchens; not supplier quotes.
+    const basementDemoPrices={
+        cupboards:{white:0,navy:325,wood_01:0,wood_02:180,wood_03:300,wood_04:0,wood_05:480,wood_06:750,wood_07:1100},
+        counter:{marble_01:0,marble_02:225,marble_03:390,marble_04:0,marble_05:780},
+        'wall-tile':{tile_01:0,tile_02:0,marble_01:275,marble_02:390,marble_03:520,marble_04:650,marble_05:850},
+        'fridge-cupboards':{white:0,navy:125,wood_01:90,wood_02:140,wood_03:190,wood_04:250,wood_05:310,wood_06:400,wood_07:525},
+        'cupboard-handle':{copper:120,black:80}
+    };
+    for(const [zone,entry] of Object.entries(HVS_BASEMENT_KITCHEN_FINISH_ZONES)){
+        const scale=entry.kitchen==='kitchen02'?1.2:1;
+        add(zone,Object.fromEntries(Object.entries(basementDemoPrices[entry.category]).map(([id,amount])=>[id,id===entry.default?0:Math.round(amount*scale/5)*5])));
     }
     // Discounts for removing included glass/inset features.
     add('hardware',{noGlassDiscount:300,solidDoorDiscount:250});
@@ -9539,7 +9652,10 @@ function hvsSynchronizeFinishCosts(profile){
         const costId=HVS_FINISH_ZONE_COST_ID[zone];
         if(!costId)continue;
         const choice=settings[key]??HVS_DEFAULT_FINISH_SETTINGS[key];
-        profile.costOverrides[costId]=hvsFinishPrice(zone,choice);
+        // Retain saved basement finishes, but do not charge for them while unfinished.
+        const inactiveBasementFinish=['basementFlooring','basementWallColor'].includes(zone)&&
+            !['finished','one_bedroom','two_bedroom'].includes(settings.BasementLayout);
+        profile.costOverrides[costId]=(inactiveBasementFinish||!hvsBasementKitchenFinishAvailable(zone,settings))?0:hvsFinishPrice(zone,choice);
     }
     profile.costOverrides[HVS_FINISH_ADJUSTMENT_IDS.glass]=
         settings.Kitchen_Top_glass==='glass'?0:-hvsFinishPrice('hardware','noGlassDiscount');
@@ -9554,6 +9670,7 @@ function hvsSaveFinishChoice(key,value){
         if(!['inset','solid'].includes(value))return false;
     }else if(!zone || !kitchenFinishChoices(zone).some(item=>item.id===value))return false;
     const profile=hvsCurrentProfile();
+    if(!hvsBasementKitchenFinishAvailable(zone,profile.settings))return false;
     hvsSetConfig(key,value);
     if(key==='Kitchen_finish_all'){
         // Unified selection becomes each actual cupboard's selection for
@@ -11908,7 +12025,9 @@ function receiveUnrealResponse(response) {
   if(!dev_mode && hvsGameSignal)hvsLastGameSignal=hvsGameSignal;
   // Character location and yaw arrive each Tick. Handle them without console
   // spam, and without interfering with room/finish/game messages.
-  if (window.homeViewHandleMapResponse?.(data) === true && !hvsGameSignal) return;
+  if (window.homeViewHandleMapResponse?.(data) === true && !hvsGameSignal &&
+      !Object.prototype.hasOwnProperty.call(data, 'EditMenuOptions') &&
+      data.basement_message !== 'send') return;
   if (data && typeof data === 'object' && data.cutscene === 'done') {
     window.homeViewOnCutsceneDone?.();
     return;
@@ -11916,10 +12035,17 @@ function receiveUnrealResponse(response) {
   console.log('Response from Unreal:', response);
   if (data && typeof data === 'object') {
     window.homeViewReceiveProjectChange?.(data);
-    if (data.basement_message === 'send') window.homeViewShowBasementOfferOnce?.();
+    const hvsBasementExit = data.basement_message === 'send';
+    // The washroom exit trigger is also a normal Basement room change.
+    // Reuse the existing animated reset and update the authoritative room.
+    // If a packet contains both fields, honor the explicit room once only.
     if (Object.prototype.hasOwnProperty.call(data, 'EditMenuOptions')) {
       window.homeViewSetEditMenuOptions(data.EditMenuOptions);
+    } else if (hvsBasementExit) {
+      window.homeViewSetEditMenuOptions('Basement');
     }
+    // Preserve the existing once-per-session basement invitation.
+    if (hvsBasementExit) window.homeViewShowBasementOfferOnce?.();
     // Unreal may broadcast 'generating' during startup. Ignore it unless the
     // user actually clicked GENERATE IMAGE, preventing a permanent overlay.
     if (data.screenshot === 'generating' && screenshotRequestInFlight)
@@ -14975,7 +15101,11 @@ window.addEventListener('keyup',event=>{
       e.preventDefault();e.stopPropagation();closeBasementMenus();
     }
   },true);
-  document.addEventListener('homeview:menus-reset',()=>{
+  document.addEventListener('homeview:menus-reset',event=>{
+    // Explicit basement room triggers also close standalone basement editors.
+    if(event.detail?.reason==='EditMenuOptions' && hvsIsBasementTriggerRoom(event.detail.room)){
+      closeBasementMenus();return;
+    }
     // Preserve the independently opened Personalize/invitation modal, but
     // still close a Teleport-origin modal if its parent menu is dismissed.
     if(!document.body.classList.contains('teleport-mode') &&
@@ -15108,6 +15238,21 @@ window.addEventListener('keyup',event=>{
     send({basement:value});
     if(withTeleport)send({teleportMap:withTeleport==='kitchen'?'basement_kitchen_view':'basement'});
   }
+  let basementKitchenReplayTimer=null;
+  function queueBasementKitchenFinishReplay(kitchen){
+    clearTimeout(basementKitchenReplayTimer);
+    if(kitchen==='none')return;
+    basementKitchenReplayTimer=setTimeout(()=>{
+      if(selectedKitchen()!==kitchen||selectedLayout()==='unfinished'||window.homeViewSessionIntentional)return;
+      const settings=profileSettings();
+      for(const entry of Object.values(HVS_BASEMENT_KITCHEN_FINISH_ZONES)){
+        if(entry.kitchen!==kitchen)continue;
+        const value=settings[entry.key];
+        if(value!==entry.default&&kitchenFinishChoices(Object.keys(HVS_BASEMENT_KITCHEN_FINISH_ZONES).find(z=>HVS_BASEMENT_KITCHEN_FINISH_ZONES[z]===entry)).some(x=>x.id===value))
+          window.homeViewSend?.({[entry.key]:value});
+      }
+    },1800);
+  }
   function drawLayoutChoices(){
     layoutModal.options.replaceChildren();
     for(const entry of LAYOUTS){
@@ -15148,7 +15293,34 @@ window.addEventListener('keyup',event=>{
       card.append(image,button);layoutModal.options.appendChild(card);
     }
   }
+  function setKitchenModalHeading(title,description){
+    kitchenModal.overlay.querySelector('.layoutChoiceTitle').textContent=title;
+    kitchenModal.overlay.querySelector('.layoutChoiceText').textContent=description;
+  }
+  function basementKitchenFinishButton(label,handler,disabled=false){
+    const card=document.createElement('div');card.className='hvsBasementChoice hvsBasementFinishAction';
+    const button=document.createElement('button');button.type='button';button.className='layoutChoiceButton';
+    button.textContent=label;button.disabled=disabled;
+    button.addEventListener('click',handler);card.append(button);return card;
+  }
+  function drawKitchenFinishCategories(){
+    const active=selectedKitchen();
+    if(selectedLayout()==='unfinished'||active==='none')return false;
+    setKitchenModalHeading('KITCHEN FINISHES','Customize '+(active==='kitchen01'?'Kitchen 01':'Kitchen 02')+'.');
+    kitchenModal.options.replaceChildren();
+    for(const [zone,entry] of Object.entries(HVS_BASEMENT_KITCHEN_FINISH_ZONES)){
+      if(entry.kitchen!==active)continue;
+      const label=entry.title.replace(/^BASEMENT KITCHEN 0[12] /,'');
+      kitchenModal.options.append(basementKitchenFinishButton(label,()=>{
+        if(!hvsBasementKitchenFinishAvailable(zone,profileSettings()))return;
+        closeBasementMenus();openKitchenFinishMenu(zone,'basementKitchen');
+      }));
+    }
+    kitchenModal.options.append(basementKitchenFinishButton('BACK TO KITCHEN OPTIONS',()=>drawKitchenChoices()));
+    return true;
+  }
   function drawKitchenChoices(){
+    setKitchenModalHeading('BASEMENT KITCHEN','An optional kitchen can be added, changed or removed at any time.');
     kitchenModal.options.replaceChildren();
     // Present both kitchen previews across the TOP row; center remove below.
     // Message values, price/state handling, and selected styling are unchanged.
@@ -15182,11 +15354,15 @@ window.addEventListener('keyup',event=>{
           showJumpTargets('basement');
         }
         sendBasement(entry.command,entry.id!=='none'?'kitchen':false);
+        queueBasementKitchenFinishReplay(entry.id);
         closeBasementMenus();
       });
       if(thumb)card.appendChild(thumb);
       card.appendChild(button);kitchenModal.options.appendChild(card);
     }
+    const finishAction=basementKitchenFinishButton('KITCHEN FINISHES',()=>drawKitchenFinishCategories(),selectedKitchen()==='none');
+    finishAction.classList.add('hvsBasementNoKitchenChoice');
+    kitchenModal.options.append(finishAction);
   }
   function openModal(which,allowExternal=false){
     const inBasementMap=document.body.classList.contains('teleport-mode')&&stage.dataset.floor==='basement';
@@ -15208,6 +15384,11 @@ window.addEventListener('keyup',event=>{
   window.homeViewBasementKitchenEnabled=()=>selectedLayout()!=='unfinished';
   window.homeViewOpenBasementLayoutOptions=()=>openModal('layout',true);
   window.homeViewOpenBasementKitchenOptions=()=>openModal('kitchen',true);
+  window.homeViewOpenBasementKitchenFinishes=()=>{
+    if(selectedLayout()==='unfinished'||selectedKitchen()==='none')return false;
+    if(!openModal('kitchen',true))return false;
+    return drawKitchenFinishCategories();
+  };
   layoutTrigger.addEventListener('click',()=>openModal('layout'));
   kitchenTrigger.addEventListener('click',()=>openModal('kitchen'));
 
