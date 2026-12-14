@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-13-basement-kitchen-finishes-live">
+<meta name="hvs-release" content="2026-12-13-basement-menu-shortcuts-live">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-12-13-basement-kitchen-finishes-live';
+  window.homeViewRelease='2026-12-13-basement-menu-shortcuts-live';
 })();
 </script>
 
@@ -7212,6 +7212,8 @@ const HVS_WASHROOM_ROOM_NAMES = new Set(['GroundWashroom','UpperWashroom','MainB
 function hvsPersonalizeOptionsForRoom(room) {
     const buttons=[...(EDIT_MENU_BUTTONS_BY_ROOM[room] || [])];
     if(room==='BasementWashroom')return buttons;
+    if(room==='Basement' && window.homeViewBasementKitchenFinishesAvailable?.()===true)
+        buttons.splice(buttons.indexOf('BASEMENT KITCHEN')+1,0,'KITCHEN FINISHES');
     // All indoor rooms except washrooms and basement can change the common wall colour.
     // Outside keeps only cladding, landscaping and property selection.
     if(room && room!=='Outside' && room!=='OutsideFront' && room!=='Basement' && !HVS_WASHROOM_ROOM_NAMES.has(room)) {
@@ -7460,6 +7462,11 @@ function renderEditMenu() {
             if(option==='BASEMENT KITCHEN' && currentEditMenuRoom==='Basement') {
                 if(window.homeViewBasementKitchenEnabled?.()===true)
                     window.homeViewOpenBasementKitchenOptions?.();
+                return;
+            }
+            if(option==='KITCHEN FINISHES' && currentEditMenuRoom==='Basement') {
+                if(window.homeViewBasementKitchenFinishesAvailable?.()===true)
+                    window.homeViewOpenBasementKitchenFinishes?.();
                 return;
             }
             if(option==='CHOOSE PROPERTY') {
@@ -14921,6 +14928,8 @@ window.addEventListener('keyup',event=>{
       display:block;width:100%;height:clamp(65px,21dvh,120px);object-fit:contain;
       background:transparent;border:0;border-radius:9px;box-sizing:border-box;
     }
+    .hvsBasementClickableChoice {cursor:pointer;touch-action:manipulation;}
+    .hvsBasementClickableChoice .hvsBasementThumb {pointer-events:auto;}
     .hvsBasementChoice .layoutChoiceButton {
       height:auto;min-height:39px;padding:7px 5px;border-radius:14px;
       white-space:normal;overflow-wrap:break-word;line-height:1.2;
@@ -15253,6 +15262,12 @@ window.addEventListener('keyup',event=>{
       }
     },1800);
   }
+  function makeBasementChoiceClickable(card,button){
+    card.classList.add('hvsBasementClickableChoice');
+    card.addEventListener('click',event=>{
+      if(!button.contains(event.target))button.click();
+    });
+  }
   function drawLayoutChoices(){
     layoutModal.options.replaceChildren();
     for(const entry of LAYOUTS){
@@ -15290,6 +15305,7 @@ window.addEventListener('keyup',event=>{
         if(entry.id==='unfinished')sendBasement('remove_kitchen',false);
         closeBasementMenus();
       });
+      makeBasementChoiceClickable(card,button);
       card.append(image,button);layoutModal.options.appendChild(card);
     }
   }
@@ -15355,9 +15371,10 @@ window.addEventListener('keyup',event=>{
         }
         sendBasement(entry.command,entry.id!=='none'?'kitchen':false);
         queueBasementKitchenFinishReplay(entry.id);
+        if(currentEditMenuRoom==='Basement' && document.body.classList.contains('profile-mode'))renderEditMenu();
         closeBasementMenus();
       });
-      if(thumb)card.appendChild(thumb);
+      if(thumb){makeBasementChoiceClickable(card,button);card.appendChild(thumb);}
       card.appendChild(button);kitchenModal.options.appendChild(card);
     }
     const finishAction=basementKitchenFinishButton('KITCHEN FINISHES',()=>drawKitchenFinishCategories(),selectedKitchen()==='none');
@@ -15382,6 +15399,7 @@ window.addEventListener('keyup',event=>{
     return true;
   }
   window.homeViewBasementKitchenEnabled=()=>selectedLayout()!=='unfinished';
+  window.homeViewBasementKitchenFinishesAvailable=()=>selectedLayout()!=='unfinished'&&selectedKitchen()!=='none';
   window.homeViewOpenBasementLayoutOptions=()=>openModal('layout',true);
   window.homeViewOpenBasementKitchenOptions=()=>openModal('kitchen',true);
   window.homeViewOpenBasementKitchenFinishes=()=>{
