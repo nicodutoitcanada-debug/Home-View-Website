@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
 <!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-13-basement-menu-shortcuts-live">
+<meta name="hvs-release" content="2026-12-15-cupboard-palette-live">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -16,7 +16,7 @@
     url.searchParams.delete('_hvs_launch');
     history.replaceState(history.state,'',url.href);
   }
-  window.homeViewRelease='2026-12-13-basement-menu-shortcuts-live';
+  window.homeViewRelease='2026-12-15-cupboard-palette-live';
 })();
 </script>
 
@@ -2709,6 +2709,28 @@ body.kitchen-mode #homeViewUI.is-ready #kitchenMenuWrapper {
     text-align:center;color:rgba(255,255,255,.72);
     font:300 12px/1.45 "HomeView Myriad",Arial,sans-serif;
     margin:12px 8px 13px;
+}
+/* Cupboard-only filter controls. Keep the existing responsive picker grid. */
+#kitchenFinishCategories {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;margin:10px 5px 7px;flex:none;position:relative;z-index:4;
+}
+#kitchenFinishCategories[hidden],#kitchenFinishSubtitle[hidden] {display:none!important;}
+.kitchenFinishCategory {
+    min-width:0;min-height:34px;padding:6px 4px;cursor:pointer;appearance:none;
+    color:#fff;font:700 11px/1.2 "HomeView Myriad",Arial,sans-serif;
+    letter-spacing:.035em;border-radius:18px;border:1px solid rgba(255,255,255,.22);
+    background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(13,20,25,.35));
+    transition:background .2s ease,border-color .2s ease;touch-action:manipulation;
+}
+.kitchenFinishCategory.is-selected {
+    border-color:rgba(255,78,18,.94);
+    background:linear-gradient(160deg,rgba(247,81,24,.70),rgba(157,44,14,.75));
+}
+.kitchenFinishCategory:focus-visible {outline:2px solid #fff;outline-offset:2px;}
+@media (pointer:coarse) and (max-width:1024px) {
+    #kitchenFinishCategories {gap:4px;margin:8px 2px 5px;}
+    .kitchenFinishCategory {font-size:10px;letter-spacing:0;min-height:34px;padding:5px 2px;}
 }
 #kitchenFinishOptions {
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -6675,6 +6697,10 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
       <button class="topIconButton" id="kitchenFinishClose" type="button" aria-label="Back to previous personalization menu"><img src="01 DOCK MENU.png" alt="Back"></button>
     </div>
     <p id="kitchenFinishSubtitle">Select a finish for this kitchen area.</p>
+    <div id="kitchenFinishCategories" role="group" aria-label="Cupboard finish type" hidden>
+      <button class="kitchenFinishCategory" data-finish-category="wood" type="button" aria-pressed="false">WOOD FINISHES</button>
+      <button class="kitchenFinishCategory" data-finish-category="solid" type="button" aria-pressed="false">SOLID COLORS</button>
+    </div>
     <div id="kitchenFinishOptions" role="group" aria-label="Material finish options"></div>
     <p id="kitchenFinishNote">Indicative CAD upgrade prices above the standard finish.</p>
   </div>
@@ -7745,7 +7771,7 @@ const HVS_BASEMENT_KITCHEN_FINISH_ZONES=Object.freeze({
     "bk01_wall-tile":Object.freeze({"key": "Basement_kitchen_01_wall-tile", "title": "BASEMENT KITCHEN 01 WALL TILES", "default": "tile_02", "kitchen": "kitchen01", "category": "wall-tile"}),
     "bk01_fridge-cupboards":Object.freeze({"key": "Basement_kitchen_01_fridge-cupboards", "title": "BASEMENT KITCHEN 01 FRIDGE CUPBOARDS", "default": "white", "kitchen": "kitchen01", "category": "fridge-cupboards"}),
     "bk01_cupboard-handle":Object.freeze({"key": "Basement_kitchen_01_cupboard-handle", "title": "BASEMENT KITCHEN 01 CUPBOARD HANDLES", "default": "black", "kitchen": "kitchen01", "category": "cupboard-handle"}),
-    "bk02_cupboards":Object.freeze({"key": "Basement_kitchen_02_cupboards", "title": "BASEMENT KITCHEN 02 CUPBOARDS", "default": "navy", "kitchen": "kitchen02", "category": "cupboards"}),
+    "bk02_cupboards":Object.freeze({"key": "Basement_kitchen_02_cupboards", "title": "BASEMENT KITCHEN 02 CUPBOARDS", "default": "01", "kitchen": "kitchen02", "category": "cupboards"}),
     "bk02_counter":Object.freeze({"key": "Basement_kitchen_02_counter", "title": "BASEMENT KITCHEN 02 COUNTERTOPS", "default": "marble_04", "kitchen": "kitchen02", "category": "counter"}),
     "bk02_wall-tile":Object.freeze({"key": "Basement_kitchen_02_wall-tile", "title": "BASEMENT KITCHEN 02 WALL TILES", "default": "tile_02", "kitchen": "kitchen02", "category": "wall-tile"}),
     "bk02_fridge-cupboards":Object.freeze({"key": "Basement_kitchen_02_fridge-cupboards", "title": "BASEMENT KITCHEN 02 FRIDGE CUPBOARDS", "default": "white", "kitchen": "kitchen02", "category": "fridge-cupboards"}),
@@ -7814,41 +7840,80 @@ const HVS_KITCHEN_FINISH_TITLES=Object.freeze({
     wallFeatMainBed:'MAIN BEDROOM FEATURE WALL'
 });
 const HVS_WOOD_CUPBOARD_ZONES=new Set(['01','02','04','06','07','09','all']);
+const HVS_WASHROOM_CUPBOARD_ZONES=new Set(['wgCup','wuCup','wmCup']);
+const HVS_SOLID_CUPBOARD_ZONES=new Set([
+    ...HVS_WOOD_CUPBOARD_ZONES,...HVS_WASHROOM_CUPBOARD_ZONES,
+    ...Object.entries(HVS_BASEMENT_KITCHEN_FINISH_ZONES).filter(([,entry])=>['cupboards','fridge-cupboards'].includes(entry.category)).map(([zone])=>zone)
+]);
+const HVS_CUPBOARD_COLOR_PALETTE=Object.freeze([
+    Object.freeze({id:'01',label:'Heritage Navy',color:'#263B57',file:null}),
+    Object.freeze({id:'02',label:'Soft Sage',color:'#788575',file:null}),
+    Object.freeze({id:'03',label:'Forest Green',color:'#394F45',file:null}),
+    Object.freeze({id:'04',label:'Mushroom Taupe',color:'#A79B8B',file:null}),
+    Object.freeze({id:'05',label:'Warm Cream',color:'#E6DDD0',file:null}),
+    Object.freeze({id:'06',label:'Slate Blue',color:'#657A89',file:null}),
+    Object.freeze({id:'07',label:'Charcoal',color:'#414247',file:null}),
+    Object.freeze({id:'08',label:'Dusty Terracotta',color:'#A67364',file:null}),
+]);
+const kitchenFinishCategories=document.getElementById('kitchenFinishCategories');
+let kitchenFinishCategory=null;
+function hvsCupboardFinishCategory(value){return /^wood_\d{2}$/i.test(value||'')?'wood':'solid';}
+function hvsCupboardChoices(zone){
+    // Retain the existing case-sensitive main-kitchen Blueprint values.
+    const main=HVS_WOOD_CUPBOARD_ZONES.has(zone);
+    return [
+        {id:main?'White':'white',label:'White',file:null},
+        ...HVS_CUPBOARD_COLOR_PALETTE,
+        ...Array.from({length:7},(_,index)=>{
+            const n=String(index+1).padStart(2,'0');
+            return {id:`${main?'Wood':'wood'}_${n}`,file:`Kitchen/wood_${n}.jpg`,label:`WOOD ${n}`};
+        })
+    ];
+}
 let kitchenFinishActiveZone=null;
 let kitchenFinishReturnTo='kitchen';
 const kitchenFinishOptions=document.getElementById('kitchenFinishOptions');
+// Shared painted-wall palette: exact Unreal variant IDs, display names and CSS colors.
+const HVS_WALL_COLOR_PALETTE=Object.freeze([
+    Object.freeze({id:'01',label:'Soft Gray',color:'#B1B1B2',file:null}),
+    Object.freeze({id:'02',label:'Dove Gray',color:'#9A9A9A',file:null}),
+    Object.freeze({id:'03',label:'Stone Gray',color:'#858585',file:null}),
+    Object.freeze({id:'04',label:'Warm Ivory',color:'#E1DAD1',file:null}),
+    Object.freeze({id:'05',label:'Oat Beige',color:'#C7C0B7',file:null}),
+    Object.freeze({id:'06',label:'Sandstone',color:'#BBB0A3',file:null}),
+    Object.freeze({id:'07',label:'Soft Sage',color:'#9DAA96',file:null}),
+    Object.freeze({id:'08',label:'Mist Blue',color:'#91A5B2',file:null}),
+    Object.freeze({id:'09',label:'Dusty Clay',color:'#C59E8F',file:null}),
+    Object.freeze({id:'10',label:'Heather',color:'#807582',file:null}),
+    Object.freeze({id:'11',label:'Smoked Taupe',color:'#696056',file:null}),
+    Object.freeze({id:'12',label:'Olive Slate',color:'#546452',file:null}),
+    Object.freeze({id:'13',label:'Deep Slate Blue',color:'#455769',file:null}),
+    Object.freeze({id:'14',label:'Graphite',color:'#414145',file:null}),
+]);
 function kitchenFinishChoices(zone){
+    if(HVS_SOLID_CUPBOARD_ZONES.has(zone))return hvsCupboardChoices(zone);
     const options=[];
     const basement=HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone];
     if(basement){
         switch(basement.category){
-            case 'cupboards': case 'fridge-cupboards':
-                return [{id:'white',file:null,label:'WHITE'},{id:'navy',file:null,label:'NAVY',sample:'navy'},
-                    ...kitchenFinishChoices('01').filter(x=>x.id!=='White').map(x=>({...x,id:x.id.toLowerCase()}))];
             case 'counter': return kitchenFinishChoices('05');
             case 'wall-tile': return [...kitchenFinishChoices('03')].sort((a,b)=>Number(b.id.startsWith('tile_'))-Number(a.id.startsWith('tile_')));
             case 'cupboard-handle': return [{id:'copper',file:null,label:'COPPER',sample:'copper'},{id:'black',file:null,label:'BLACK',sample:'black'}];
         }
     }
     if(zone==='basementFlooring')return kitchenFinishChoices('10');
-    if(zone==='basementWallColor')return kitchenFinishChoices('wallColor');
+    if(zone==='wallColor'||zone==='basementWallColor')return HVS_WALL_COLOR_PALETTE;
     if(zone==='bwFloor')return kitchenFinishChoices('washTile');
     if(zone==='bwWall')return kitchenFinishChoices('03');
-    if(zone==='wallColor' || zone==='wallFeatLiving' || zone==='wallFeatOffice' || zone==='wallFeatMainBed'){
-        const isWall=zone==='wallColor';
-        const folder=isWall?'Wall Color':'Wall Feat Color';
-        const quantity=isWall?6:12;
-        for(let i=1;i<=quantity;i++){
+    if(zone==='wallFeatLiving' || zone==='wallFeatOffice' || zone==='wallFeatMainBed'){
+        for(let i=1;i<=12;i++){
             const id=String(i).padStart(2,'0');
-            options.push({id,file:`${folder}/${id}.jpg`,label:`COLOR ${id}`});
+            options.push({id,file:`Wall Feat Color/${id}.jpg`,label:`COLOR ${id}`});
         }
     }else if(zone==='carpet'){
         for(let i=1;i<=5;i++)options.push({id:String(i).padStart(2,'0'),file:`Carpet/carpet_${String(i).padStart(2,'0')}.jpg`,label:`CARPET ${String(i).padStart(2,'0')}`});
     }else if(zone==='railing' || zone==='cladding'){
         // Exterior Cladding and Railing use lowercase wood_XX (not Wood_XX).
-        for(let i=1;i<=7;i++)options.push({id:`wood_${String(i).padStart(2,'0')}`,file:`Kitchen/wood_${String(i).padStart(2,'0')}.jpg`,label:`WOOD ${String(i).padStart(2,'0')}`});
-    }else if(zone==='wgCup' || zone==='wuCup' || zone==='wmCup'){
-        // Lowercase wood_XX is the washroom Unreal Blueprint contract.
         for(let i=1;i<=7;i++)options.push({id:`wood_${String(i).padStart(2,'0')}`,file:`Kitchen/wood_${String(i).padStart(2,'0')}.jpg`,label:`WOOD ${String(i).padStart(2,'0')}`});
     }else if(zone==='washTile' || zone==='wgCounter' || zone==='wuCounter' || zone==='wmCounter'){
         for(let i=1;i<=5;i++)options.push({id:`marble_${String(i).padStart(2,'0')}`,file:`Kitchen/marble_${String(i).padStart(2,'0')}.jpg`,label:`MARBLE ${String(i).padStart(2,'0')}`});
@@ -7861,7 +7926,6 @@ function kitchenFinishChoices(zone){
     }else if(zone==='05'||zone==='islandOnly'){
         for(let i=1;i<=5;i++)options.push({id:`marble_${String(i).padStart(2,'0')}`,file:`Kitchen/marble_${String(i).padStart(2,'0')}.jpg`,label:`MARBLE ${String(i).padStart(2,'0')}`});
     }else{
-        if(HVS_WOOD_CUPBOARD_ZONES.has(zone))options.push({id:'White',file:null,label:'WHITE'});
         for(let i=1;i<=7;i++)options.push({id:`Wood_${String(i).padStart(2,'0')}`,file:`Kitchen/wood_${String(i).padStart(2,'0')}.jpg`,label:`WOOD ${String(i).padStart(2,'0')}`});
     }
     return options;
@@ -7886,7 +7950,8 @@ function openKitchenFinishMenu(zone,returnTo='kitchen'){
     if(!hvsBasementKitchenFinishAvailable(zone,hvsCurrentProfile().settings))return;
     kitchenFinishActiveZone=zone;
     kitchenFinishReturnTo=['personalize','basementKitchen'].includes(returnTo)?returnTo:'kitchen';
-    const choices=kitchenFinishChoices(zone);
+    kitchenFinishCategory=HVS_SOLID_CUPBOARD_ZONES.has(zone)
+        ?hvsCupboardFinishCategory(kitchenFinishCurrentSelection(zone)??'wood_04'):null;
     document.getElementById('kitchenFinishTitle').textContent=HVS_KITCHEN_FINISH_TITLES[zone];
     document.getElementById('kitchenFinishSubtitle').textContent=
         HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone]?`Choose a finish for ${HVS_KITCHEN_FINISH_TITLES[zone].toLowerCase()}.`:
@@ -7902,7 +7967,7 @@ function openKitchenFinishMenu(zone,returnTo='kitchen'){
         zone==='washTile'?'This marble tile choice applies to the floors in ALL three washrooms.':
         zone==='bwFloor'?'Choose a floor tile finish for the basement washroom.':
         zone==='bwWall'?'Choose marble or tile for the basement washroom wall tiles.':
-        ['wgCup','wuCup','wmCup'].includes(zone)?'Select a wood finish for these washroom cupboards.':
+        ['wgCup','wuCup','wmCup'].includes(zone)?'Select a wood or solid color finish for these washroom cupboards.':
         ['wgCounter','wuCounter','wmCounter'].includes(zone)?'Choose a marble finish for the washroom countertop.':
         ['wgBack','wuBack','wmBack'].includes(zone)?'Choose marble or tile for the washroom backsplash.':
         zone==='03'?'Select marble or tile for the kitchen backsplash.':
@@ -7911,6 +7976,22 @@ function openKitchenFinishMenu(zone,returnTo='kitchen'){
         zone==='all'?'Apply the same finish to every kitchen cupboard.':
         zone==='10'?'Choose a laminate flooring finish.':
         `Choose a cupboard finish for ${HVS_KITCHEN_FINISH_TITLES[zone].toLowerCase()}.`;
+    kitchenFinishCategories.hidden=kitchenFinishCategory===null;
+    document.getElementById('kitchenFinishSubtitle').hidden=kitchenFinishCategory!==null;
+    renderKitchenFinishCards(zone);
+    clearModes();
+    window.homeViewPrepareMenuOpen?.('kitchenFinishMenuWrapper');
+    body.classList.add('kitchen-finish-mode');
+    kitchenFinishOptions.scrollTop=0;
+}
+function renderKitchenFinishCards(zone){
+    const allChoices=kitchenFinishChoices(zone);
+    const choices=kitchenFinishCategory===null?allChoices:allChoices.filter(item=>hvsCupboardFinishCategory(item.id)===kitchenFinishCategory);
+    for(const control of kitchenFinishCategories.querySelectorAll('[data-finish-category]')){
+        const active=control.dataset.finishCategory===kitchenFinishCategory;
+        control.classList.toggle('is-selected',active);
+        control.setAttribute('aria-pressed',String(active));
+    }
     kitchenFinishOptions.replaceChildren();
     for(const item of choices){
         const price=window.homeViewFinishPrice?.(zone,item.id)??0;
@@ -7922,7 +8003,11 @@ function openKitchenFinishMenu(zone,returnTo='kitchen'){
         cost.textContent=price===0?'$0 · INCLUDED':`${price>0?'+ ': '− '}$${Math.abs(price).toLocaleString('en-CA')}`;
         if(!item.file) cost.textContent=price===0?'$0 · INCLUDED':cost.textContent;
         let thumb;
-        if(item.file){
+        if(item.color){
+            thumb=document.createElement('div');
+            thumb.setAttribute('role','img');thumb.setAttribute('aria-label',item.label+' color swatch');
+            thumb.style.backgroundColor=item.color;
+        }else if(item.file){
             thumb=document.createElement('img');thumb.src=item.file;
             thumb.alt=item.label;thumb.loading='lazy';thumb.decoding='async';
         }else{
@@ -7945,15 +8030,20 @@ function openKitchenFinishMenu(zone,returnTo='kitchen'){
         kitchenFinishOptions.appendChild(button);
     }
     kitchenFinishHighlightSelected();
-    clearModes();
-    window.homeViewPrepareMenuOpen?.('kitchenFinishMenuWrapper');
-    body.classList.add('kitchen-finish-mode');
     kitchenFinishOptions.scrollTop=0;
+}
+for(const control of kitchenFinishCategories.querySelectorAll('[data-finish-category]')){
+    control.addEventListener('click',()=>{
+        if(!HVS_SOLID_CUPBOARD_ZONES.has(kitchenFinishActiveZone)||!body.classList.contains('kitchen-finish-mode'))return;
+        kitchenFinishCategory=control.dataset.finishCategory;
+        // Switching tabs is visual only: never send an Unreal message or change saved state.
+        renderKitchenFinishCards(kitchenFinishActiveZone);
+    });
 }
 function closeKitchenFinishMenu(restoreSelector=true){
     const returnTo=kitchenFinishReturnTo;
     body.classList.remove('kitchen-finish-mode');
-    kitchenFinishActiveZone=null;kitchenFinishReturnTo='kitchen';
+    kitchenFinishActiveZone=null;kitchenFinishReturnTo='kitchen';kitchenFinishCategory=null;
     if(restoreSelector){
         if(returnTo==='personalize')openProfileMenu();
         else if(returnTo==='basementKitchen')window.homeViewOpenBasementKitchenFinishes?.();
@@ -9446,7 +9536,7 @@ const HVS_DEFAULT_FINISH_PRICE_CATALOG=(()=>{
     woods('10',[0,160,220,0,450,700,1000]); // Wood_04 included
     // Separate, admin-editable basement prices; match the existing demo flooring picker.
     add('basementFlooring',Object.fromEntries([0,160,220,0,450,700,1000].map((price,i)=>[`Wood_${String(i+1).padStart(2,'0')}`,price])));
-    add('basementWallColor',{'01':0,'02':0,'03':0,'04':0,'05':0,'06':0});
+    add('basementWallColor',Object.fromEntries(HVS_WALL_COLOR_PALETTE.map(({id})=>[id,0])));
     // tile_02 is the included Unreal kitchen backsplash default, not an upgrade.
     add('03',{marble_01:650,marble_02:875,marble_03:1100,marble_04:1400,marble_05:1750,tile_01:0,tile_02:0});
     add('05',{marble_01:0,marble_02:250,marble_03:560,marble_04:0,marble_05:1250});
@@ -9488,10 +9578,10 @@ const HVS_DEFAULT_FINISH_PRICE_CATALOG=(()=>{
     }
     add('F_04_tiles',Object.fromEntries(facadeTiles.map((v,i)=>[String(i+1).padStart(2,'0'),i===3?0:v])));
 
-    // 01 is included in every new wall category. No invented wall-upgrade prices.
-    for(const zone of ['wallColor','wallFeatLiving','wallFeatOffice','wallFeatMainBed']){
-        const count=zone==='wallColor'?6:12;
-        add(zone,Object.fromEntries(Array.from({length:count},(_,index)=>[String(index+1).padStart(2,'0'),0])));
+    // All painted-wall colors are included by default; existing admin prices are preserved.
+    add('wallColor',Object.fromEntries(HVS_WALL_COLOR_PALETTE.map(({id})=>[id,0])));
+    for(const zone of ['wallFeatLiving','wallFeatOffice','wallFeatMainBed']){
+        add(zone,Object.fromEntries(Array.from({length:12},(_,index)=>[String(index+1).padStart(2,'0'),0])));
     }
     // Illustrative CAD upgrade amounts for compact basement kitchens; not supplier quotes.
     const basementDemoPrices={
@@ -9504,6 +9594,17 @@ const HVS_DEFAULT_FINISH_PRICE_CATALOG=(()=>{
     for(const [zone,entry] of Object.entries(HVS_BASEMENT_KITCHEN_FINISH_ZONES)){
         const scale=entry.kitchen==='kitchen02'?1.2:1;
         add(zone,Object.fromEntries(Object.entries(basementDemoPrices[entry.category]).map(([id,amount])=>[id,id===entry.default?0:Math.round(amount*scale/5)*5])));
+    }
+    // Solid cupboard colors are included by default, with the previous basement navy
+    // price carried forward to Heritage Navy (01). All prices remain admin-editable.
+    for(const zone of HVS_SOLID_CUPBOARD_ZONES){
+        if(zone==='all')continue; // The all-cupboards menu sums the six individual zones.
+        const values=Object.fromEntries(HVS_CUPBOARD_COLOR_PALETTE.map(({id})=>[id,0]));
+        const entry=HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone];
+        if(entry)values['01']=entry.default==='01'?0:catalog[`${zone}|navy`];
+        if(HVS_WASHROOM_CUPBOARD_ZONES.has(zone))values.white=0;
+        add(zone,values);
+        if(entry)delete catalog[`${zone}|navy`];
     }
     // Discounts for removing included glass/inset features.
     add('hardware',{noGlassDiscount:300,solidDoorDiscount:250});
@@ -9520,6 +9621,14 @@ function hvsLoadStore() {
     if (!store.profiles || typeof store.profiles!=='object') store.profiles={};
     if (!store.catalog || typeof store.catalog!=='object') store.catalog={};
     if (!store.finishCatalog || typeof store.finishCatalog!=='object') store.finishCatalog={};
+    // Migrate existing admin prices for the former basement navy option only if
+    // Heritage Navy does not already have its own saved price.
+    for(const zone of HVS_SOLID_CUPBOARD_ZONES){
+        if(!HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone])continue;
+        const oldKey=`${zone}|navy`,newKey=`${zone}|01`;
+        if(hvsOwn(store.finishCatalog,oldKey)&&!hvsOwn(store.finishCatalog,newKey))store.finishCatalog[newKey]=store.finishCatalog[oldKey];
+        delete store.finishCatalog[oldKey];
+    }
     for(const [key,amount] of Object.entries(HVS_DEFAULT_FINISH_PRICE_CATALOG)) if(!hvsOwn(store.finishCatalog,key))store.finishCatalog[key]=amount;
     // Older demo versions preloaded a +$340 upgrade for tile_02.
     // It is now the included starting backsplash in the packaged Unreal build.
@@ -9568,6 +9677,12 @@ function hvsEnsureFinishDefaults(profile){
     }
     if(!hvsOwn(settings,'Carpet_finish')&&/^carpet_0[1-5]$/.test(settings.CarpetFinishSelection||''))
         settings.Carpet_finish=settings.CarpetFinishSelection.slice(-2);
+    // Heritage Navy replaces the old basement navy variant in the shared palette.
+    for(const zone of HVS_SOLID_CUPBOARD_ZONES){
+        if(!HVS_BASEMENT_KITCHEN_FINISH_ZONES[zone])continue;
+        const key=HVS_KITCHEN_ZONE_KEYS[zone];
+        if(settings[key]==='navy')settings[key]='01';
+    }
     for(const [key,value] of Object.entries(HVS_DEFAULT_FINISH_SETTINGS))if(!hvsOwn(settings,key))settings[key]=value;
     // The current Unreal build starts on Property Two (Lot 18).
     // Default frontend selection only; no property message is sent on startup.
