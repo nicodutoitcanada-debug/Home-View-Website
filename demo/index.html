@@ -7372,8 +7372,7 @@ profileMenuCloseButton.addEventListener('click',function(event){
 let personalizeCheckPending = false;
 let personalizeCheckProblem = false;
 let personalizeLastTrigger = null;
-// Basement trigger boxes are authoritative once Unreal reports either room.
-let hvsBasementTriggerRoom = null;
+// Basement triggers provide room context; fresh floor and XY are authoritative.
 function hvsIsBasementTriggerRoom(room) {
     return room === 'Basement' || room === 'BasementWashroom';
 }
@@ -7585,8 +7584,6 @@ function setEditMenuRoom(room) {
     }
     const normalizedRoom = typeof room === 'string' ? room.trim() : null;
     const isBasementTrigger = hvsIsBasementTriggerRoom(normalizedRoom);
-    if (isBasementTrigger) hvsBasementTriggerRoom = normalizedRoom;
-    else if (normalizedRoom && Object.prototype.hasOwnProperty.call(EDIT_MENU_BUTTONS_BY_ROOM, normalizedRoom)) hvsBasementTriggerRoom = null;
     // A room trigger can be stale by the time the user clicks Personalize.
     // During an explicit location check, remember it for diagnostics only;
     // only the freshly confirmed X/Y + floor may choose the options.
@@ -7594,20 +7591,25 @@ function setEditMenuRoom(room) {
         personalizeLastTrigger = room.trim();
         hvsLatestZoneReceivedAt = Date.now();
     }
-    if (personalizeCheckPending && !isBasementTrigger) {
+    if (personalizeCheckPending) {
         // Preserve zone updates for diagnostics while a fresh XY+floor sample
         // determines the actual finish controls. No menu reset mid-check.
         return;
     }
     // A trailing trigger-box event can arrive just after the fresh location
     // check succeeded. Do not immediately close the newly verified menu.
-    if (!isBasementTrigger && document.body.classList.contains('profile-mode') &&
+    if (document.body.classList.contains('profile-mode') &&
         Date.now()-personalizeVerifiedAt < 1500) {
         console.info('[PERSONALIZE] Ignored late trigger after verified position:',room);
         return;
     }
+    // Never let a delayed basement entry/exit event contradict the live map.
+    // Without a fresh map, keep the usual trigger-based context for the next check.
+    if (isBasementTrigger && hvsLocationSnapshotIsFresh() &&
+        normalizedRoom !== hvsResolveLivePersonalizeRoom()) return;
+    if (normalizedRoom === 'BasementWashroom' && window.homeViewBasementKitchenEnabled?.() !== true) return;
     // ROOM_CHANGE_MAIN_MENU_RESET
-    // Every EditMenuOptions event returns to the main menu, including repeated
+    // Every accepted EditMenuOptions event returns to the main menu, including repeated
     // messages for the SAME room. Do not skip the reset for duplicate values.
     returnToMainMenuOnRoomChange(normalizedRoom);
 
@@ -8233,7 +8235,7 @@ const HVS_WALL_FEATURE_REGIONS=Object.freeze({
         wallFeatMainBed:[[186,1315],[186,1477],[299,1478],[300,1820],[821,1819],[827,1351],[604,1351],[602,1314]]
     })
 });
-const HVS_BASEMENT_WASHROOM_REGION=Object.freeze([[576,1095],[839,1095],[839,1359],[576,1359]]);
+const HVS_BASEMENT_WASHROOM_REGION=Object.freeze([[573,1089],[841,1089],[841,1358],[573,1358]]);
 function hvsFeatureWallZoneForRoom(room) {
     if(!room||room==='Outside'||HVS_WASHROOM_ROOM_NAMES.has(room))return null;
     // A fresh verified player position was captured before showing Personalize.
@@ -8271,7 +8273,8 @@ function hvsRoomFromMapPosition(x,y,floor) {
     const point=mapWorldToImage(x,y);
     const px=point.px,py=point.py;
     // Basement washroom uses the supplied marked red area on the duplicate basement floor plan.
-    if(floor==='basement')return hvsPointInPolygon(px,py,HVS_BASEMENT_WASHROOM_REGION)?'BasementWashroom':'Basement';
+    if(floor==='basement')return window.homeViewBasementKitchenEnabled?.()===true &&
+        hvsPointInPolygon(px,py,HVS_BASEMENT_WASHROOM_REGION)?'BasementWashroom':'Basement';
     const p=HVS_PERSONALIZE_MARKED_POLYGONS[floor];
     // Keep existing rear-yard options; only front has facade styles.
     if(floor==='ground' && hvsIsAtFrontOfHouse(px,py))return 'OutsideFront';
@@ -8288,10 +8291,8 @@ function hvsRoomFromMapPosition(x,y,floor) {
     if(hvsPointInPolygon(px,py,p.green))return 'FloorsOnlyMainBed';
     return 'FloorsOnly';
 }
-// Keep the coordinate-based fallback until the first basement trigger arrives.
-// Live map tracking and every non-basement room still use their existing logic.
+// Use the same live map position for every floor, even after basement triggers.
 function hvsResolveLivePersonalizeRoom() {
-    if (liveMapPlayerFloor === 'basement' && hvsBasementTriggerRoom) return hvsBasementTriggerRoom;
     return liveMapPoint ? hvsRoomFromMapPosition(liveMapPoint.x,liveMapPoint.y,liveMapPlayerFloor) : null;
 }
 function hvsLocationSnapshotIsFresh(now=Date.now()) {
@@ -12164,8 +12165,8 @@ function receiveUnrealResponse(response) {
   if (data && typeof data === 'object') {
     window.homeViewReceiveProjectChange?.(data);
     const hvsBasementExit = data.basement_message === 'send';
-    // The washroom exit trigger is also a normal Basement room change.
-    // Reuse the existing animated reset and update the authoritative room.
+    // The washroom exit trigger also supplies normal Basement room context.
+    // The room handler rejects it if fresh floor/XY disagree.
     // If a packet contains both fields, honor the explicit room once only.
     if (Object.prototype.hasOwnProperty.call(data, 'EditMenuOptions')) {
       window.homeViewSetEditMenuOptions(data.EditMenuOptions);
