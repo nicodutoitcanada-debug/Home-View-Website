@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8" />
-<!-- HVS launch freshness: refresh once before starting a new stream. -->
-<meta name="hvs-release" content="2026-12-15-cupboard-palette-live">
+<!-- HVS launch freshness: force fresh HTML on new launches; never reload a running demo.
+     The scoped worker bypasses the browser HTTP cache on demo navigations only. -->
+<meta name="hvs-release" content="2026-12-16-launch-freshness">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <script>
 (function(){
@@ -12,11 +13,15 @@
     url.searchParams.set('_hvs_launch',String(Date.now()));
     window.stop();
     location.replace(url.href);
-  }else{
-    url.searchParams.delete('_hvs_launch');
-    history.replaceState(history.state,'',url.href);
+    return;
   }
-  window.homeViewRelease='2026-12-15-cupboard-palette-live';
+  url.searchParams.delete('_hvs_launch');
+  history.replaceState(history.state,'',url.href);
+  window.homeViewRelease='2026-12-16-launch-freshness';
+  if(location.protocol==='https:' && 'serviceWorker' in navigator){
+    navigator.serviceWorker.register('./hvs-freshness-sw.js',{scope:'./',updateViaCache:'none'})
+      .catch(function(error){console.warn('[HVS] Navigation freshness worker unavailable:',error);});
+  }
 })();
 </script>
 
@@ -6329,6 +6334,7 @@ body:is(.hvs-session-ending,.hvs-session-ended) #hvsSessionScreen{z-index:214748
         <div class="hvsTutorialInstructionHeader hvsTutorialTouchHeader"><img src="Touch_HV.png" alt=""><h3>TOUCH SCREEN</h3></div>
         <p>Use the on-screen movement control to walk around. Drag your finger across the scene to look around.</p>
         <p>Use the controls on the right to explore finishes, floor plans, prices and more.</p>
+        <button id="hvsUiSoundToggle" type="button" aria-pressed="true">UI SOUNDS: ON</button>
       </div>
       <div class="hvsTutorialControls">
         <h3>USER INTERFACE</h3>
@@ -11412,7 +11418,7 @@ function hvsSendUnrealTransport(payload) {
   if (!application) return false;
   const daylightCommand = [payload?.load,payload?.end].includes('daylight-system') ||
     ['daylight_camera','daylight_month','day_time'].some(k=>Object.hasOwn(payload??{},k));
-  const fridgeCommand = Object.keys(payload??{}).some(key=>/^fridge(?:-0[123])?$/.test(key));
+  const fridgeCommand = Object.keys(payload??{}).some(key=>/^fridge(?:-0[1234])?$/.test(key));
   if(daylightCommand || fridgeCommand){
     const source = fridgeCommand ? 'FRIDGE' : 'DAYLIGHT';
     const candidates=[
@@ -16073,6 +16079,96 @@ window.addEventListener('keyup',event=>{
     event.stopImmediatePropagation();
   }, true);
   render();
+})();
+</script>
+
+
+<!-- HVS UI microinteractions — 2026-12-16. Local-only feedback; no Unreal commands. -->
+<style id="hvs-ui-feedback-style">
+#hvsUiSoundToggle {font:inherit;font-size:11px;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);border-radius:7px;padding:5px 9px;cursor:pointer;}
+#hvsUiSoundToggle:focus-visible {outline:2px solid white;outline-offset:2px;}
+</style>
+<script id="hvs-ui-feedback">
+(() => {
+  'use strict';
+  const selector = 'button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],#generateImageButton,.hvsBasementClickableChoice';
+  const animations = new WeakMap();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  const gainValue = 0.12; // Conservative trial level; independent of remote game audio.
+  let enabled = true, context, buffer, gain, loading, lastSound = -Infinity;
+  try { enabled = localStorage.getItem('hvsUiSounds') !== 'off'; } catch (_) {}
+  const toggle = document.getElementById('hvsUiSoundToggle');
+  function paintToggle() {
+    if (!toggle) return;
+    toggle.textContent = 'UI SOUNDS: ' + (enabled ? 'ON' : 'OFF');
+    toggle.setAttribute('aria-pressed', String(enabled));
+  }
+  function initAudio() {
+    if (!AudioCtor || !enabled) return;
+    if (!context) {
+      context = new AudioCtor();
+      gain = context.createGain();
+      gain.gain.value = gainValue;
+      gain.connect(context.destination);
+    }
+    if (context.state !== 'running') context.resume().catch(() => {});
+    if (!loading) {
+      loading = fetch('Audio/hvs-ui-click-1200hz.mp3', {cache:'force-cache'})
+        .then(response => { if (!response.ok) throw Error('UI click unavailable'); return response.arrayBuffer(); })
+        .then(bytes => context.decodeAudioData(bytes))
+        .then(decoded => { buffer = decoded; })
+        .catch(() => { loading = null; });
+    }
+  }
+  function playClick() {
+    if (!enabled) return;
+    try {
+      initAudio();
+      if (!buffer || context?.state !== 'running' || performance.now() - lastSound < 55) return;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(gain);
+      source.onended = () => source.disconnect();
+      source.start();
+      lastSound = performance.now();
+    } catch (_) { /* Feedback must never affect the underlying button. */ }
+  }
+  function animatePress(button) {
+    if (reducedMotion.matches || !button.animate || !CSS.supports('scale','0.96')) return;
+    try {
+      if (button.matches('.kitchenHotspot')) return; // Invisible hit targets stay geometrically fixed.
+      const current = getComputedStyle(button).scale;
+      if (current !== 'none' && current !== '1') return;
+      animations.get(button)?.cancel();
+      const animation = button.animate(
+        [{scale:'1',offset:0},{scale:'0.96',offset:0.30},{scale:'1',offset:1}],
+        {duration:150,easing:'ease-out'}
+      );
+      animations.set(button,animation);
+    } catch (_) {}
+  }
+  // A genuine click is also the mobile-browser audio unlock gesture.
+  // Capture observes dynamically generated buttons without replacing any handlers.
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || !(event.target instanceof Element)) return;
+    const button = event.target.closest(selector);
+    if (!button || button.closest('[inert],[hidden],#video-container') ||
+        button.matches(':disabled,[aria-disabled="true"]') ||
+        button.closest('[aria-disabled="true"]')) return;
+    if (button.classList.contains('hvsBasementClickableChoice') &&
+        button.querySelector('button:disabled')) return;
+    animatePress(button);
+    if (button === toggle) return;
+    playClick();
+  }, {capture:true,passive:true});
+  toggle?.addEventListener('click', () => {
+    enabled = !enabled;
+    try { localStorage.setItem('hvsUiSounds', enabled ? 'on' : 'off'); } catch (_) {}
+    paintToggle();
+    if (enabled) playClick();
+  });
+  paintToggle();
 })();
 </script>
 
